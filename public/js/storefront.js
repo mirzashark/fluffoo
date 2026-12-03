@@ -43,13 +43,24 @@ async function fetchInitialData() {
   }
 }
 
-function updateHeaderCart() {
+function triggerBadgePop(el) {
+  if (!el) return;
+  el.classList.remove('badge-pop');
+  void el.offsetWidth;
+  el.classList.add('badge-pop');
+}
+window.triggerBadgePop = triggerBadgePop;
+
+function updateHeaderCart(animateBadge = false) {
   const countEl = document.getElementById('headerCartCount');
   const totalEl = document.getElementById('headerCartTotal');
   const count = cart.reduce((sum, item) => sum + item.quantity, 0);
   const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
 
-  if (countEl) countEl.textContent = `${count} items`;
+  if (countEl) {
+    countEl.textContent = `${count} items`;
+    if (animateBadge) triggerBadgePop(countEl);
+  }
   if (totalEl) totalEl.textContent = `Rs. ${total.toLocaleString()}`;
 
   localStorage.setItem('fluffoo_cart', JSON.stringify(cart));
@@ -80,7 +91,7 @@ function addToBag(productName, customPrice, customImg) {
     });
   }
 
-  updateHeaderCart();
+  updateHeaderCart(true);
   showToast(`${name} added to your cuddle bag!`);
 }
 
@@ -101,15 +112,66 @@ function addToBagById(productId) {
       quantity: 1
     });
   }
-  updateHeaderCart();
+  updateHeaderCart(true);
   showToast(`${item.name} added to your cuddle bag!`);
 }
 
-function renderCatalogGrid() {
+let showAllMobileProducts = false;
+
+function toggleShowAllMobileProducts() {
+  showAllMobileProducts = !showAllMobileProducts;
+  renderCatalogGrid();
+  if (!showAllMobileProducts) {
+    const grid = document.getElementById('productGrid');
+    if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function renderCatalogGrid(productsToRender, filterLabel) {
   const grid = document.getElementById('productGrid');
   if (!grid || !catalogProducts.length) return;
 
-  grid.innerHTML = catalogProducts.map(p => {
+  const existingNotice = document.getElementById('searchResultsNotice');
+  if (existingNotice) existingNotice.remove();
+  const existingShowAll = document.getElementById('mobileShowAllWrap');
+  if (existingShowAll) existingShowAll.remove();
+
+  let displayProducts = Array.isArray(productsToRender) ? productsToRender : catalogProducts;
+  let activeLabel = filterLabel || '';
+
+  if (!Array.isArray(productsToRender)) {
+    const urlParams = new URLSearchParams(window.location.search);
+    const searchQuery = (urlParams.get('search') || '').trim();
+    if (searchQuery) {
+      displayProducts = filterProductsByQuery(searchQuery);
+      activeLabel = `Search: "${searchQuery}"`;
+      const desktopInput = document.getElementById('headerSearchInput');
+      const mobileInput = document.getElementById('mobileSearchInput');
+      if (desktopInput) desktopInput.value = searchQuery;
+      if (mobileInput) mobileInput.value = searchQuery;
+      setTimeout(() => grid.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+    }
+  }
+
+  if (activeLabel) {
+    const notice = document.createElement('div');
+    notice.id = 'searchResultsNotice';
+    notice.className = 'col-span-full flex items-center justify-between bg-butter-light/80 border border-butter rounded-2xl px-4 py-3 mb-2 text-sm text-cocoa';
+    const safeLabel = activeLabel.replace(/[<>&"]/g, '');
+    notice.innerHTML = `<span>Showing <strong>${displayProducts.length}</strong> cuddle buddy item(s) — <strong>${safeLabel}</strong></span><button type="button" onclick="resetCatalogFilter()" class="text-xs font-bold text-pink-accent hover:underline">Show all</button>`;
+    grid.parentNode.insertBefore(notice, grid);
+  }
+
+  if (!displayProducts.length) {
+    grid.innerHTML = `<div class="col-span-full text-center py-12 text-charcoal text-sm">No cuddle buddies matched your filter. <button type="button" onclick="resetCatalogFilter()" class="text-pink-accent font-bold hover:underline">View all products</button></div>`;
+    return;
+  }
+
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+  const shouldCapMobile = isMobile && !activeLabel && !showAllMobileProducts && displayProducts.length > 6;
+  const productsToShow = shouldCapMobile ? displayProducts.slice(0, 6) : displayProducts;
+
+  grid.innerHTML = productsToShow.map((p, idx) => {
     let cat = 'fluffoo';
     const nameLower = p.name.toLowerCase();
     const slugLower = p.slug.toLowerCase();
@@ -117,50 +179,213 @@ function renderCatalogGrid() {
     else if (nameLower.includes('giant') || nameLower.includes('long') || nameLower.includes('50cm') || nameLower.includes('55cm') || nameLower.includes('pillow')) cat = 'giant';
     else if (nameLower.includes('sleep') || nameLower.includes('warm') || nameLower.includes('pouch')) cat = 'sleepies';
 
-    const discountBadge = p.discount_percentage > 0
-      ? `<span class="bg-pink-accent text-white font-label-sm text-xs px-2.5 py-1 rounded-full font-bold shadow-xs">${p.discount_percentage}% OFF</span>`
+    const topBadge = p.discount_percentage > 0
+      ? `<span class="absolute top-2 left-2 md:top-3 md:left-3 bg-pink-accent/95 text-white text-[10px] md:text-xs px-2 md:px-2.5 py-0.5 rounded-full font-bold shadow-xs">Save ${p.discount_percentage}%</span>`
+      : (p.is_featured
+        ? `<span class="absolute top-2 left-2 md:top-3 md:left-3 bg-sunshine/95 text-cocoa text-[10px] md:text-xs px-2 md:px-2.5 py-0.5 rounded-full font-bold shadow-xs">Featured</span>`
+        : '');
+
+    const activePrice = (p.sale_price || p.regular_price).toLocaleString();
+    const regularPriceHtml = p.sale_price && p.sale_price < p.regular_price
+      ? `<span class="text-xs md:text-sm text-charcoal/55 line-through">Rs. ${p.regular_price.toLocaleString()}</span>`
       : '';
 
     return `
-      <div class="product-card group bg-white rounded-2xl p-4 shadow-sm hover:shadow-[0_12px_32px_-4px_rgba(255,213,42,0.25)] border border-butter/60 transition-all duration-300 flex flex-col justify-between" data-category="${cat}">
+      <div class="product-card card-pop-in group bg-white rounded-2xl md:rounded-3xl p-2.5 md:p-4 shadow-xs hover:-translate-y-1.5 border border-butter/50 hover:border-sunshine/70 hover:shadow-[0_16px_36px_rgba(81,53,38,0.08)] transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] flex flex-col justify-between" style="animation-delay: ${Math.min(idx, 8) * 55}ms" data-category="${cat}">
         <div>
-          <a href="/product/${p.slug}" class="block relative w-full aspect-square rounded-xl bg-butter-light overflow-hidden mb-3">
-            <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="${p.featured_image || ''}" alt="${p.name}">
-            <div class="absolute top-3 left-3 flex flex-col gap-1">
-              ${p.is_featured ? '<span class="bg-sunshine text-cocoa text-xs px-2.5 py-1 rounded-full font-bold shadow-xs">Bestseller</span>' : '<span class="bg-sunshine text-cocoa text-xs px-2.5 py-1 rounded-full font-bold shadow-xs">Trending</span>'}
-              ${discountBadge}
-            </div>
-            <button class="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 backdrop-blur-sm text-pink-accent hover:scale-110 flex items-center justify-center transition-all shadow-sm border border-butter" onclick="event.preventDefault(); toggleWishlist(this)">
-              <span class="material-symbols-outlined text-base">favorite_border</span>
+          <a href="/product/${p.slug}" class="block relative w-full aspect-[4/5] rounded-xl md:rounded-2xl bg-butter-light/50 overflow-hidden mb-2.5 md:mb-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine">
+            <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" src="${p.featured_image || ''}" alt="${p.name}" width="400" height="500">
+            ${topBadge}
+            <button type="button" aria-label="Save to wishlist" class="absolute top-2 right-2 md:top-3 md:right-3 w-8 h-8 md:w-9 md:h-9 rounded-full bg-white/85 hover:bg-white text-pink-accent hover:scale-110 active:scale-[0.98] flex items-center justify-center transition-[transform,background-color] duration-200 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine" onclick="event.preventDefault(); toggleWishlist(this)">
+              <span class="material-symbols-outlined text-base md:text-lg">favorite_border</span>
             </button>
-            <div class="absolute bottom-3 left-3 bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-full text-xs text-cocoa font-semibold shadow-xs border border-butter">
-              ${p.category_name || 'Plush Cuddle'}
-            </div>
           </a>
-          <div class="flex items-center gap-1.5 mb-1.5">
-            <div class="flex items-center text-sunshine-hover text-xs">
-              <span>★</span><span>★</span><span>★</span><span>★</span><span>★</span>
-            </div>
-            <span class="text-xs text-charcoal">4.9 (50+)</span>
-          </div>
-          <a href="/product/${p.slug}" class="block">
-            <h3 class="text-base text-cocoa group-hover:text-pink-accent transition-colors line-clamp-1 font-bold">${p.name}</h3>
+          <span class="block text-[11px] md:text-xs font-semibold text-charcoal/70 mb-0.5 md:mb-1 truncate">${p.category_name || 'Plush Cuddle'}</span>
+          <a href="/product/${p.slug}" class="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine rounded">
+            <h3 class="text-sm md:text-base lg:text-[17px] font-display font-bold leading-snug text-cocoa group-hover:text-pink-accent transition-colors line-clamp-2">${p.name}</h3>
           </a>
-          <p class="text-xs text-charcoal line-clamp-1 mt-0.5">${p.short_description || 'Ultra-soft plush companion handcrafted with boundless love.'}</p>
         </div>
-        <div class="mt-4 pt-3 border-t border-butter/50 flex items-center justify-between">
-          <div class="flex flex-col">
-            <span class="text-lg font-bold text-cocoa">Rs. ${(p.sale_price || p.regular_price).toLocaleString()}</span>
-            ${p.sale_price && p.sale_price < p.regular_price ? `<span class="text-xs text-charcoal/60 line-through">Rs. ${p.regular_price.toLocaleString()}</span>` : ''}
+        <div class="mt-2.5 md:mt-4 pt-2.5 md:pt-3.5 border-t border-butter/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div class="flex items-baseline sm:flex-col gap-1.5 sm:gap-0">
+            <span class="text-base md:text-lg lg:text-xl font-bold text-cocoa leading-tight">Rs. ${activePrice}</span>
+            ${regularPriceHtml}
           </div>
-          <button class="w-10 h-10 rounded-full bg-sunshine hover:bg-sunshine-hover text-cocoa flex items-center justify-center shadow-sm transition-transform active:scale-95 border border-sunshine-hover" onclick="addToBagById(${p.id})">
-            <span class="material-symbols-outlined text-lg">add_shopping_cart</span>
+          <button type="button" class="w-full sm:w-auto justify-center px-3 md:px-4 py-2 md:py-3 rounded-full bg-sunshine hover:bg-sunshine-hover text-cocoa font-bold text-xs md:text-sm flex items-center gap-1.5 shadow-xs transition-[transform,background-color] duration-200 active:scale-[0.98] border border-sunshine-hover/70 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine" onclick="addToBagById(${p.id})">
+            <span class="material-symbols-outlined text-sm md:text-base">add_shopping_cart</span>
+            <span>Add to Bag</span>
           </button>
         </div>
       </div>
     `;
   }).join('');
+
+  if (isMobile && !activeLabel && displayProducts.length > 6) {
+    const wrap = document.createElement('div');
+    wrap.id = 'mobileShowAllWrap';
+    wrap.className = 'md:hidden mt-6 text-center';
+    wrap.innerHTML = showAllMobileProducts
+      ? `<button type="button" onclick="toggleShowAllMobileProducts()" class="px-6 py-3 rounded-full bg-white border border-butter text-cocoa font-bold text-sm shadow-xs hover:bg-butter-light active:scale-[0.98] transition-[transform,background-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine">Show Less</button>`
+      : `<button type="button" onclick="toggleShowAllMobileProducts()" class="px-7 py-3.5 rounded-full bg-sunshine hover:bg-sunshine-hover text-cocoa font-bold text-sm shadow-sm border border-sunshine-hover active:scale-[0.98] transition-[transform,background-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine">View All ${displayProducts.length} Plushies</button>`;
+    grid.parentNode.insertBefore(wrap, grid.nextSibling);
+  }
 }
+
+function filterProductsByQuery(query) {
+  const q = (query || '').trim().toLowerCase();
+  if (!q) return catalogProducts;
+  return catalogProducts.filter(p =>
+    (p.name && p.name.toLowerCase().includes(q)) ||
+    (p.short_description && p.short_description.toLowerCase().includes(q)) ||
+    (p.category_name && p.category_name.toLowerCase().includes(q)) ||
+    (p.slug && p.slug.toLowerCase().includes(q)) ||
+    (p.sku && p.sku.toLowerCase().includes(q))
+  );
+}
+
+function resetCatalogFilter() {
+  const desktopInput = document.getElementById('headerSearchInput');
+  const mobileInput = document.getElementById('mobileSearchInput');
+  if (desktopInput) desktopInput.value = '';
+  if (mobileInput) mobileInput.value = '';
+  const allTab = document.querySelector('.product-tab');
+  if (allTab && typeof filterProducts === 'function') {
+    filterProducts('all', allTab);
+  }
+  renderCatalogGrid(catalogProducts, '');
+}
+
+function handleSearchInput(value) {
+  const desktopInput = document.getElementById('headerSearchInput');
+  const mobileInput = document.getElementById('mobileSearchInput');
+  if (desktopInput && desktopInput.value !== value) desktopInput.value = value;
+  if (mobileInput && mobileInput.value !== value) mobileInput.value = value;
+
+  const trimmed = (value || '').trim();
+  if (!trimmed) {
+    renderCatalogGrid(catalogProducts, '');
+    return;
+  }
+  const matches = filterProductsByQuery(trimmed);
+  renderCatalogGrid(matches, `Search: "${trimmed}"`);
+}
+
+function handleSearchSubmit(isMobile) {
+  const input = document.getElementById(isMobile ? 'mobileSearchInput' : 'headerSearchInput');
+  const val = input ? input.value : '';
+  handleSearchInput(val);
+  const shopSection = document.getElementById('shop-section');
+  if (shopSection) {
+    shopSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function setActiveTopNav(dataPath) {
+  const nav = document.getElementById('topMainNav');
+  if (!nav) return;
+  nav.querySelectorAll('a[data-path]').forEach(link => {
+    const isActive = link.dataset.path === dataPath;
+    const dot = link.querySelector('.nav-active-dot');
+    if (isActive) {
+      link.setAttribute('aria-current', 'page');
+      link.className = 'px-space-md py-1.5 whitespace-nowrap transition-colors bg-sunshine text-cocoa font-bold rounded-full shadow-sm flex items-center gap-1.5';
+      if (!dot) {
+        const dotEl = document.createElement('span');
+        dotEl.className = 'nav-active-dot w-1.5 h-1.5 rounded-full bg-pink-accent inline-block';
+        link.appendChild(dotEl);
+      }
+    } else {
+      link.removeAttribute('aria-current');
+      link.className = 'px-space-md py-1.5 text-charcoal hover:text-cocoa hover:bg-butter-light font-label-lg text-label-lg whitespace-nowrap rounded-full transition-colors';
+      if (dot) dot.remove();
+    }
+  });
+}
+
+function scrollToSectionId(id) {
+  const el = document.getElementById(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function filterCatalogByKeyword(keyword) {
+  const q = (keyword || '').trim().toLowerCase();
+  if (!q) {
+    resetCatalogFilter();
+    return;
+  }
+  const matches = catalogProducts.filter(p => {
+    const haystack = `${p.name || ''} ${p.short_description || ''} ${p.category_name || ''} ${p.slug || ''}`.toLowerCase();
+    return haystack.includes(q);
+  });
+  renderCatalogGrid(matches.length ? matches : catalogProducts, matches.length ? keyword : '');
+  scrollToSectionId('shop-section');
+  if (typeof showToast === 'function') showToast(`Showing ${keyword} Collection`);
+}
+
+function handleNavAction(event, action) {
+  if (event) event.preventDefault();
+  setActiveTopNav(action);
+
+  if (action === 'home') {
+    resetCatalogFilter();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+  if (action === 'shop-all') {
+    resetCatalogFilter();
+    scrollToSectionId('shop-section');
+    return;
+  }
+  if (action === 'shop-by-size') {
+    scrollToSectionId('size-guide-section');
+    return;
+  }
+  if (action === 'collections') {
+    scrollToSectionId('character-section');
+    return;
+  }
+  if (action === 'soft-plush-gifts') {
+    const matches = catalogProducts.filter(p => {
+      const text = `${p.name || ''} ${p.short_description || ''} ${p.category_name || ''}`.toLowerCase();
+      return text.includes('plush') || text.includes('gift') || text.includes('hoodie') || text.includes('bunny');
+    });
+    renderCatalogGrid(matches.length ? matches : catalogProducts, 'Soft Plush & Gifts');
+    scrollToSectionId('shop-section');
+    return;
+  }
+  if (action === 'for-kids') {
+    const matches = catalogProducts.filter(p => {
+      const text = `${p.name || ''} ${p.short_description || ''} ${p.category_name || ''}`.toLowerCase();
+      return text.includes('bunny') || text.includes('panda') || text.includes('cow') || text.includes('dino') || text.includes('pikachu') || text.includes('stitch') || text.includes('bear');
+    });
+    renderCatalogGrid(matches.length ? matches : catalogProducts, 'For Kids');
+    scrollToSectionId('shop-section');
+    return;
+  }
+  if (action === 'for-her-him') {
+    const matches = catalogProducts.filter(p => {
+      const text = `${p.name || ''} ${p.short_description || ''} ${p.category_name || ''}`.toLowerCase();
+      return text.includes('giant') || text.includes('hoodie') || text.includes('custom') || text.includes('bear') || text.includes('lotso') || text.includes('capybara') || text.includes('warm');
+    });
+    renderCatalogGrid(matches.length ? matches : catalogProducts, 'For Her & Him');
+    scrollToSectionId('shop-section');
+    return;
+  }
+  if (action === 'new-arrivals') {
+    const newest = [...catalogProducts].sort((a, b) => (b.id || 0) - (a.id || 0)).slice(0, 8);
+    renderCatalogGrid(newest, 'New Arrivals');
+    scrollToSectionId('shop-section');
+    return;
+  }
+  if (action === 'contact-us') {
+    scrollToSectionId('contact-footer');
+  }
+}
+
+window.handleSearchInput = handleSearchInput;
+window.handleSearchSubmit = handleSearchSubmit;
+window.handleNavAction = handleNavAction;
+window.resetCatalogFilter = resetCatalogFilter;
+window.filterCatalogByKeyword = filterCatalogByKeyword;
 
 function setupProductCardListeners() {
   // Setup dynamic listeners
