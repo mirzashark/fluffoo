@@ -1420,6 +1420,7 @@
       document.getElementById('staffRoleBadge').textContent = currentStaff.role.replace(/_/g, ' ');
       loadDashboard();
       loadAdminCategories();
+      loadSettings();
     }
 
     async function handleLogin(e) {
@@ -3679,6 +3680,7 @@
     }
 
     async function loadSettings() {
+      renderSpecTemplatesList();
       try {
         const res = await fetch('/api/v1/settings');
         const data = await res.json();

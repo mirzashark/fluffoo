@@ -21,6 +21,22 @@ router.get('/', (req, res) => {
   }
 });
 
+// Admin: List all categories (including hidden) with product counts
+router.get('/admin', authenticateToken, requireStaffRole('product_manager', 'super_admin'), (req, res) => {
+  try {
+    const categories = db.prepare(`
+      SELECT c.*,
+        (SELECT COUNT(*) FROM products p WHERE p.category_id = c.id) as product_count
+      FROM categories c
+      ORDER BY c.display_order ASC, c.id ASC
+    `).all();
+
+    res.json({ success: true, categories });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
+});
+
 // Admin: CRUD categories
 router.post('/admin', authenticateToken, requireStaffRole('product_manager', 'super_admin'), (req, res) => {
   try {
@@ -37,6 +53,9 @@ router.post('/admin', authenticateToken, requireStaffRole('product_manager', 'su
 
     res.status(201).json({ success: true, id: result.lastInsertRowid, message: 'Category created' });
   } catch (err) {
+    if (err.message && err.message.includes('UNIQUE constraint failed')) {
+      return res.status(400).json({ success: false, error: 'A category with this slug already exists.' });
+    }
     res.status(500).json({ success: false, error: err.message });
   }
 });
