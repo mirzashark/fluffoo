@@ -97,9 +97,34 @@ function addToBag(productName, customPrice, customImg) {
   showToast(`${name} added to your cuddle bag!`);
 }
 
+function spawnCuddleBurst(targetEl, emojis = ['💛', '✨', '💖', '🧸']) {
+  if (typeof window === 'undefined' || !targetEl || !targetEl.getBoundingClientRect) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const rect = targetEl.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  for (let i = 0; i < 8; i++) {
+    const span = document.createElement('span');
+    span.className = 'cuddle-burst-particle';
+    span.textContent = emojis[i % emojis.length];
+    const angle = (-Math.PI * 0.85) + (i / 7) * (Math.PI * 0.7);
+    const dist = 42 + Math.random() * 34;
+    span.style.left = `${cx}px`;
+    span.style.top = `${cy}px`;
+    span.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+    span.style.setProperty('--ty', `${Math.sin(angle) * dist - 14}px`);
+    span.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 50)}deg`);
+    document.body.appendChild(span);
+    setTimeout(() => span.remove(), 750);
+  }
+}
+
 function addToBagById(productId) {
   const item = catalogProducts.find(p => p.id === productId);
   if (!item) return;
+  if (window.event && window.event.currentTarget) {
+    spawnCuddleBurst(window.event.currentTarget, ['💛', '✨', '🛍️', '🧸']);
+  }
   const price = item.sale_price || item.regular_price;
   const existingIndex = cart.findIndex(c => c.product_id === item.id && (!c.variation_id));
   if (existingIndex > -1) {
@@ -195,7 +220,7 @@ function renderCatalogGrid(productsToRender, filterLabel) {
       : '';
 
     return `
-      <div class="product-card card-pop-in group bg-white rounded-2xl md:rounded-3xl p-2.5 md:p-4 shadow-xs hover:-translate-y-1.5 border border-butter/50 hover:border-sunshine/70 hover:shadow-[0_16px_36px_rgba(81,53,38,0.08)] transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] flex flex-col justify-between" style="animation-delay: ${Math.min(idx, 8) * 55}ms" data-category="${cat}">
+      <div class="product-card card-pop-in group bg-white rounded-2xl md:rounded-3xl p-2.5 md:p-4 shadow-xs hover:-translate-y-2.5 border border-butter/50 hover:border-sunshine hover:shadow-[0_20px_44px_rgba(255,213,42,0.28)] transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] flex flex-col justify-between" style="animation-delay: ${Math.min(idx, 8) * 65}ms" data-category="${cat}">
         <div>
           <a href="/product/${p.slug}" class="block relative w-full aspect-[4/5] rounded-xl md:rounded-2xl bg-butter-light/50 overflow-hidden mb-2.5 md:mb-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine">
             <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" src="${p.featured_image || ''}" alt="${p.name}" width="400" height="500">
@@ -804,6 +829,7 @@ function toggleWishlist(btn, productId) {
     saveWishlist();
     updateHeaderWishlist(true);
     renderWishlistDrawer();
+    if (btn) spawnCuddleBurst(btn, ['💖', '💗', '✨', '💛']);
     if (typeof showToast === 'function') showToast(`Saved ${item.name} to Wishlist!`);
   }
 }

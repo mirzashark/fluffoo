@@ -53,16 +53,25 @@
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @keyframes badgePop {
-      0% { transform: scale(1); }
-      40% { transform: scale(1.38); }
-      100% { transform: scale(1); }
+      0% { transform: scale(1) rotate(0deg); }
+      40% { transform: scale(1.55) rotate(-8deg); }
+      100% { transform: scale(1) rotate(0deg); }
     }
-    .badge-pop { animation: badgePop 380ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .badge-pop { animation: badgePop 440ms cubic-bezier(0.34, 1.56, 0.64, 1); }
     @keyframes cardPopIn {
-      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      from { opacity: 0; transform: translateY(30px) scale(0.92); }
       to { opacity: 1; transform: translateY(0) scale(1); }
     }
-    .card-pop-in { animation: cardPopIn 500ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .card-pop-in { animation: cardPopIn 580ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    @keyframes cuddleBurstFly {
+      0% { opacity: 1; transform: translate(0, 0) scale(0.6) rotate(0deg); }
+      100% { opacity: 0; transform: translate(var(--tx, 0px), var(--ty, -56px)) scale(1.25) rotate(var(--rot, 20deg)); }
+    }
+    .cuddle-burst-particle {
+      position: fixed; pointer-events: none; z-index: 120; font-size: 16px; line-height: 1;
+      animation: cuddleBurstFly 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      will-change: transform, opacity;
+    }
     #cartDrawer, #mobileNavDrawer { transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
     #cuddleToast { transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
     button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {

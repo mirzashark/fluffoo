@@ -76,15 +76,15 @@ function initHeroAmbientScene() {
   sunLight.position.set(5, 3, 5);
   scene.add(sunLight);
 
-  const palette = [0xffd52a, 0xff3d79, 0xfff3b0, 0xffe0e9];
+  const palette = [0xff3d79, 0xffd52a, 0xff7096, 0xffb703];
   const materials = palette.map(
     color =>
       new THREE.MeshPhysicalMaterial({
         color,
-        roughness: 0.72,
-        metalness: 0.05,
-        sheen: 0.85,
-        sheenRoughness: 0.6,
+        roughness: 0.58,
+        metalness: 0.08,
+        sheen: 0.95,
+        sheenRoughness: 0.45,
         sheenColor: new THREE.Color(0xffffff)
       })
   );
@@ -116,16 +116,16 @@ function initHeroAmbientScene() {
   scene.add(group);
 
   const floaters = [];
-  const count = 13;
+  const count = 18;
   for (let i = 0; i < count; i++) {
     const geo = geos[i % geos.length];
     const mat = materials[i % materials.length];
     const mesh = new THREE.Mesh(geo, mat);
 
-    const spreadX = ((i % 5) - 2) * 2.35 + (Math.random() - 0.5) * 0.9;
-    const spreadY = (Math.floor(i / 5) - 1) * 1.95 + (Math.random() - 0.5) * 0.8;
-    const baseZ = -1.5 - (i % 4) * 0.85;
-    const scale = 0.65 + (i % 3) * 0.22;
+    const spreadX = ((i % 6) - 2.5) * 2.1 + (Math.random() - 0.5) * 0.8;
+    const spreadY = (Math.floor(i / 6) - 1) * 1.95 + (Math.random() - 0.5) * 0.8;
+    const baseZ = -1.1 - (i % 4) * 0.7;
+    const scale = 0.85 + (i % 3) * 0.28;
 
     mesh.position.set(spreadX, spreadY, baseZ);
     mesh.scale.setScalar(scale);
@@ -137,10 +137,10 @@ function initHeroAmbientScene() {
       baseX: spreadX,
       baseY: spreadY,
       baseZ,
-      speed: 0.6 + (i % 4) * 0.18,
+      speed: 0.95 + (i % 4) * 0.24,
       phase: i * 0.85,
-      rotSpeedX: 0.18 + (i % 3) * 0.08,
-      rotSpeedY: 0.24 + (i % 4) * 0.07
+      rotSpeedX: 0.28 + (i % 3) * 0.12,
+      rotSpeedY: 0.36 + (i % 4) * 0.11
     });
   }
 
