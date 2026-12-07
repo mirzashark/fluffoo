@@ -954,19 +954,6 @@
       showToast(`${productName} added to your cuddle bag!`);
     }
 
-    function toggleWishlist(btn) {
-      const icon = btn.querySelector('.material-symbols-outlined');
-      if (icon.textContent === 'favorite_border') {
-        icon.textContent = 'favorite';
-        btn.classList.add('text-pink-accent');
-        showToast('Saved to your Wishlist!');
-      } else {
-        icon.textContent = 'favorite_border';
-        btn.classList.remove('text-pink-accent');
-        showToast('Removed from Wishlist');
-      }
-    }
-
     function openMobileMenu() {
       const drawer = document.getElementById('mobileNavDrawer');
       const backdrop = document.getElementById('mobileNavBackdrop');

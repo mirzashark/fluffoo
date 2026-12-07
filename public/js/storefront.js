@@ -1,6 +1,7 @@
 // Fluffoo Storefront Interactive Client (Cart, Checkout, Manual Online Payment Proof, WhatsApp)
 
 let cart = JSON.parse(localStorage.getItem('fluffoo_cart') || '[]');
+let wishlist = JSON.parse(localStorage.getItem('fluffoo_wishlist') || '[]');
 let catalogProducts = [];
 let deliveryZones = [];
 let storeSettings = {};
@@ -10,6 +11,7 @@ let appliedCoupon = null;
 document.addEventListener('DOMContentLoaded', async () => {
   await fetchInitialData();
   updateHeaderCart();
+  updateHeaderWishlist();
   setupProductCardListeners();
 });
 
@@ -198,8 +200,8 @@ function renderCatalogGrid(productsToRender, filterLabel) {
           <a href="/product/${p.slug}" class="block relative w-full aspect-[4/5] rounded-xl md:rounded-2xl bg-butter-light/50 overflow-hidden mb-2.5 md:mb-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine">
             <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" src="${p.featured_image || ''}" alt="${p.name}" width="400" height="500">
             ${topBadge}
-            <button type="button" aria-label="Save to wishlist" class="absolute top-2 right-2 md:top-3 md:right-3 w-8 h-8 md:w-9 md:h-9 rounded-full bg-white/85 hover:bg-white text-pink-accent hover:scale-110 active:scale-[0.98] flex items-center justify-center transition-[transform,background-color] duration-200 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine" onclick="event.preventDefault(); toggleWishlist(this)">
-              <span class="material-symbols-outlined text-base md:text-lg">favorite_border</span>
+            <button type="button" data-wishlist-id="${p.id}" aria-label="Save to wishlist" class="absolute top-2 right-2 md:top-3 md:right-3 w-8 h-8 md:w-9 md:h-9 rounded-full bg-white/90 hover:bg-white text-pink-accent hover:scale-110 active:scale-[0.98] flex items-center justify-center transition-[transform,background-color] duration-200 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine" onclick="event.preventDefault(); event.stopPropagation(); toggleWishlist(this, ${p.id})">
+              <span class="material-symbols-outlined text-base md:text-lg">${isWishlisted(p.id) ? 'favorite' : 'favorite_border'}</span>
             </button>
           </a>
           <span class="block text-[11px] md:text-xs font-semibold text-charcoal/70 mb-0.5 md:mb-1 truncate">${p.category_name || 'Plush Cuddle'}</span>
@@ -715,7 +717,169 @@ function closeConfirmationModal() {
   document.getElementById('orderConfirmationModal').classList.add('hidden');
 }
 
-function showWishlistToast(e) {
-  if (e) e.preventDefault();
-  showToast('Wishlist synchronized with your cuddle profile.');
+function isWishlisted(productId) {
+  return wishlist.some(item => String(item.id) === String(productId));
 }
+
+function saveWishlist() {
+  localStorage.setItem('fluffoo_wishlist', JSON.stringify(wishlist));
+}
+
+function updateHeaderWishlist(animate = false) {
+  const countEl = document.getElementById('headerWishlistCount');
+  if (countEl) {
+    countEl.textContent = String(wishlist.length);
+    if (animate && typeof triggerBadgePop === 'function') triggerBadgePop(countEl);
+  }
+  document.querySelectorAll('button[data-wishlist-id]').forEach(btn => {
+    const id = btn.getAttribute('data-wishlist-id');
+    const icon = btn.querySelector('.material-symbols-outlined');
+    if (icon) icon.textContent = isWishlisted(id) ? 'favorite' : 'favorite_border';
+  });
+}
+
+function toggleWishlist(btn, productId) {
+  if (window.event) {
+    window.event.preventDefault();
+    window.event.stopPropagation();
+  }
+  let item = null;
+  if (productId !== undefined && productId !== null) {
+    const found = catalogProducts.find(p => String(p.id) === String(productId));
+    if (found) {
+      item = {
+        id: found.id,
+        name: found.name,
+        slug: found.slug,
+        price: found.sale_price || found.regular_price,
+        regular_price: found.regular_price,
+        image: found.featured_image || '',
+        category_name: found.category_name || 'Plush Cuddle'
+      };
+    } else {
+      const existing = wishlist.find(w => String(w.id) === String(productId));
+      if (existing) item = existing;
+    }
+  }
+  if (!item && btn) {
+    const card = btn.closest('.product-card') || btn.closest('.group') || document;
+    const titleEl = card.querySelector('h3, h1');
+    const imgEl = card.querySelector('img');
+    const linkEl = card.querySelector('a[href*="/product/"]');
+    const name = titleEl ? titleEl.textContent.trim() : 'Fluffoo Plushie';
+    const slug = linkEl ? (linkEl.getAttribute('href') || '').split('/product/')[1] : name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    item = {
+      id: productId || slug || name,
+      name,
+      slug: slug || '',
+      price: 0,
+      regular_price: 0,
+      image: imgEl ? imgEl.src : '',
+      category_name: 'Plush Cuddle'
+    };
+  }
+  if (!item) return;
+
+  const idx = wishlist.findIndex(w => String(w.id) === String(item.id));
+  if (idx >= 0) {
+    wishlist.splice(idx, 1);
+    saveWishlist();
+    updateHeaderWishlist(true);
+    renderWishlistDrawer();
+    if (typeof showToast === 'function') showToast(`Removed ${item.name} from Wishlist`);
+  } else {
+    wishlist.unshift(item);
+    saveWishlist();
+    updateHeaderWishlist(true);
+    renderWishlistDrawer();
+    if (typeof showToast === 'function') showToast(`Saved ${item.name} to Wishlist!`);
+  }
+}
+
+function ensureWishlistDrawer() {
+  if (document.getElementById('wishlistDrawer')) return;
+  const backdrop = document.createElement('div');
+  backdrop.id = 'wishlistDrawerBackdrop';
+  backdrop.className = 'hidden fixed inset-0 bg-cocoa/40 backdrop-blur-xs z-50 transition-opacity';
+  backdrop.onclick = closeWishlistDrawer;
+
+  const drawer = document.createElement('aside');
+  drawer.id = 'wishlistDrawer';
+  drawer.className = 'fixed top-0 right-0 h-full w-full max-w-md bg-ivory shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col border-l border-butter';
+  drawer.innerHTML = `
+    <div class="p-5 bg-white border-b border-butter flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-pink-accent">favorite</span>
+        <h3 class="font-display font-bold text-lg text-cocoa">Your Cuddle Wishlist</h3>
+      </div>
+      <button type="button" onclick="closeWishlistDrawer()" aria-label="Close wishlist" class="w-8 h-8 rounded-full bg-butter-light hover:bg-butter flex items-center justify-center text-cocoa transition-colors">✕</button>
+    </div>
+    <div id="wishlistDrawerItems" class="flex-1 p-5 overflow-y-auto space-y-3"></div>
+    <div class="p-5 bg-white border-t border-butter">
+      <a href="/shop" onclick="closeWishlistDrawer()" class="w-full bg-sunshine hover:bg-sunshine-hover text-cocoa font-bold py-3.5 rounded-full shadow-sm border border-sunshine-hover transition-[transform,background-color] flex items-center justify-center gap-2 text-sm">
+        <span>Browse All Plushies</span>
+        <span class="material-symbols-outlined text-base">arrow_forward</span>
+      </a>
+    </div>
+  `;
+  document.body.appendChild(backdrop);
+  document.body.appendChild(drawer);
+}
+
+function renderWishlistDrawer() {
+  const container = document.getElementById('wishlistDrawerItems');
+  if (!container) return;
+  if (!wishlist.length) {
+    container.innerHTML = `
+      <div class="text-center py-12 space-y-3">
+        <div class="w-14 h-14 mx-auto rounded-full bg-pink-light text-pink-accent flex items-center justify-center">
+          <span class="material-symbols-outlined text-2xl">favorite_border</span>
+        </div>
+        <h4 class="font-display font-bold text-cocoa text-base">Your wishlist is empty</h4>
+        <p class="text-xs text-charcoal max-w-xs mx-auto">Tap the heart icon on any plushie to save your favorite cuddle buddies here.</p>
+      </div>
+    `;
+    return;
+  }
+  container.innerHTML = wishlist.map(item => `
+    <div class="flex items-center gap-3 bg-white p-3 rounded-2xl border border-butter/70 shadow-2xs">
+      <a href="${item.slug ? `/product/${item.slug}` : '/shop'}" class="w-16 h-16 rounded-xl bg-butter-light overflow-hidden shrink-0">
+        <img src="${item.image || ''}" alt="${item.name || 'Plushie'}" class="w-full h-full object-cover">
+      </a>
+      <div class="flex-1 min-w-0">
+        <a href="${item.slug ? `/product/${item.slug}` : '/shop'}" class="font-display font-bold text-sm text-cocoa hover:text-pink-accent transition-colors line-clamp-1">${item.name}</a>
+        <div class="text-xs font-bold text-pink-accent mt-0.5">${item.price ? `Rs. ${Number(item.price).toLocaleString()}` : 'View Price'}</div>
+        <div class="flex items-center gap-2 mt-2">
+          ${typeof item.id === 'number' ? `<button type="button" onclick="addToBagById(${item.id})" class="px-3 py-1 rounded-full bg-sunshine hover:bg-sunshine-hover text-cocoa font-bold text-[11px] transition-colors">Add to Bag</button>` : ''}
+          <button type="button" onclick="toggleWishlist(null, '${String(item.id).replace(/'/g, "\\'")}')" class="text-[11px] font-semibold text-charcoal hover:text-rose-600">Remove</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function openWishlistDrawer(e) {
+  if (e) e.preventDefault();
+  ensureWishlistDrawer();
+  renderWishlistDrawer();
+  const backdrop = document.getElementById('wishlistDrawerBackdrop');
+  const drawer = document.getElementById('wishlistDrawer');
+  if (backdrop) backdrop.classList.remove('hidden');
+  if (drawer) requestAnimationFrame(() => drawer.classList.remove('translate-x-full'));
+}
+
+function closeWishlistDrawer() {
+  const backdrop = document.getElementById('wishlistDrawerBackdrop');
+  const drawer = document.getElementById('wishlistDrawer');
+  if (drawer) drawer.classList.add('translate-x-full');
+  if (backdrop) backdrop.classList.add('hidden');
+}
+
+function showWishlistToast(e) {
+  openWishlistDrawer(e);
+}
+
+window.toggleWishlist = toggleWishlist;
+window.openWishlistDrawer = openWishlistDrawer;
+window.closeWishlistDrawer = closeWishlistDrawer;
+window.showWishlistToast = showWishlistToast;

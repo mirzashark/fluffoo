@@ -528,26 +528,6 @@
       if (backdrop) backdrop.classList.add('hidden');
     }
 
-    function toggleWishlist(btn) {
-      const countEl = document.getElementById('headerWishlistCount');
-      const icon = btn ? btn.querySelector('.material-symbols-outlined') : null;
-      const isSaved = icon && icon.textContent.trim() === 'favorite';
-      if (icon) icon.textContent = isSaved ? 'favorite_border' : 'favorite';
-      if (countEl) {
-        const cur = parseInt(countEl.textContent || '0', 10) || 0;
-        countEl.textContent = String(Math.max(0, cur + (isSaved ? -1 : 1)));
-        if (typeof window.triggerBadgePop === 'function') window.triggerBadgePop(countEl);
-      }
-      if (typeof showToast === 'function') {
-        showToast(isSaved ? 'Removed from wishlist' : 'Saved to your Cuddle Wishlist!');
-      }
-    }
-
-    function showWishlistToast(e) {
-      if (e) e.preventDefault();
-      if (typeof showToast === 'function') showToast('Tap the heart on any plushie to save favorites!');
-    }
-
     function syncShopSearch(val) {
       shopSearchQuery = (val || '').trim();
       const d = document.getElementById('headerSearchInput');
