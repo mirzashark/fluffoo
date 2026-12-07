@@ -20,6 +20,7 @@ import {
   getBaseUrl,
   generateSitemapXml,
   generateRobotsTxt,
+  generateLlmsTxt,
   injectProductSeo,
   injectHomeSeo
 } from './services/seo.js';
@@ -40,6 +41,14 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+// Security headers
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  next();
+});
+
 // Serve static frontend assets (without automatic index.html override so SEO injector handles root)
 let publicPath = path.resolve(__dirname, '../public');
 if (!fs.existsSync(publicPath)) {
@@ -49,7 +58,7 @@ let uploadsPath = path.resolve(__dirname, '../uploads');
 if (!fs.existsSync(uploadsPath)) {
   uploadsPath = path.join(process.cwd(), 'uploads');
 }
-app.use(express.static(publicPath, { index: false }));
+app.use(express.static(publicPath, { index: false, redirect: false }));
 app.use('/uploads', express.static(uploadsPath));
 if (process.env.VERCEL) {
   app.use('/uploads', express.static('/tmp/uploads'));
@@ -91,6 +100,20 @@ app.get('/robots.txt', (req, res) => {
   } catch (err) {
     console.error('Error generating robots.txt:', err);
     res.status(500).send('Error generating robots.txt');
+  }
+});
+
+// AI Search & LLM Crawler Summary
+app.get('/llms.txt', (req, res) => {
+  try {
+    const baseUrl = getBaseUrl(req);
+    const txt = generateLlmsTxt(baseUrl);
+    res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(txt);
+  } catch (err) {
+    console.error('Error generating llms.txt:', err);
+    res.status(500).send('Error generating llms.txt');
   }
 });
 
@@ -150,15 +173,19 @@ app.get(['/product/:slug', '/products/:slug'], (req, res) => {
   }
 });
 
+app.get(['/shop', '/shop/'], (req, res) => {
+  res.sendFile(path.join(publicPath, 'shop', 'index.html'));
+});
+
 app.get('/admin', (req, res) => {
   res.sendFile(path.join(publicPath, 'admin', 'index.html'));
 });
 
-app.get('/track', (req, res) => {
+app.get(['/track', '/track/'], (req, res) => {
   res.sendFile(path.join(publicPath, 'track', 'index.html'));
 });
 
-// Fallback to customer storefront or 404 for API
+// Fallback to 404 for unknown routes
 app.use((req, res) => {
   if (req.path.startsWith('/api/')) {
     return res.status(404).json({ success: false, error: 'API endpoint not found' });
@@ -166,7 +193,20 @@ app.use((req, res) => {
   if (req.path.startsWith('/admin')) {
     return res.sendFile(path.join(publicPath, 'admin', 'index.html'));
   }
-  res.sendFile(path.join(publicPath, 'index.html'));
+  res.status(404).type('html').send(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, follow">
+  <title>Page Not Found — Fluffoo Pakistan</title>
+</head>
+<body style="font-family:sans-serif;background:#FFFDF5;color:#513526;text-align:center;padding:4rem 1rem;">
+  <h1>404 — Page Not Found</h1>
+  <p>We couldn't find that cuddle page.</p>
+  <p><a href="/" style="color:#FF3D79;font-weight:bold;">Return to Fluffoo Storefront</a></p>
+</body>
+</html>`);
 });
 
 // Error handling middleware

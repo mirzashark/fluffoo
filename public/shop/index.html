@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shop All Plushies &amp; Teddy Bears — Fluffoo.pk</title>
+  <meta name="description" content="Browse all handcrafted Fluffoo plushies, teddy bears, bunnies, giant huggables, and gift bundles across Pakistan with Cash on Delivery.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "sunshine": "#FFD52A",
+            "sunshine-hover": "#FFC928",
+            "butter": "#FFF0A8",
+            "butter-light": "#FFF7D9",
+            "cocoa": "#513526",
+            "charcoal": "#65564E",
+            "pink-accent": "#FF3D79",
+            "pink-light": "#FFE0E9",
+            "ivory": "#FFFDF5"
+          },
+          fontFamily: {
+            "display": ["Quicksand", "sans-serif"],
+            "body-md": ["Plus Jakarta Sans", "sans-serif"],
+            "body-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "body-sm": ["Plus Jakarta Sans", "sans-serif"],
+            "label-lg": ["Plus Jakarta Sans", "sans-serif"],
+            "label-md": ["Plus Jakarta Sans", "sans-serif"],
+            "label-sm": ["Plus Jakarta Sans", "sans-serif"],
+            "title-md": ["Plus Jakarta Sans", "sans-serif"]
+          },
+          spacing: {
+            "space-xxs": "0.25rem",
+            "space-xs": "0.5rem",
+            "space-sm": "0.75rem",
+            "space-md": "1rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2.5rem",
+            "space-2xl": "3.5rem",
+            "gutter": "1.5rem"
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes badgePop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.38); }
+      100% { transform: scale(1); }
+    }
+    .badge-pop { animation: badgePop 380ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes cardPopIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .card-pop-in { animation: cardPopIn 500ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+    #cartDrawer, #mobileNavDrawer { transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }
+    #cuddleToast { transition-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+    button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible {
+      outline: 2px solid #FFD52A;
+      outline-offset: 2px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .card-pop-in { opacity: 1 !important; transform: none !important; animation: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-ivory font-body-md text-cocoa antialiased overflow-x-hidden">
+  <!-- Sticky Header -->
+  <header class="fixed top-0 left-0 w-full z-50 bg-white/95 backdrop-blur-xl shadow-[0_4px_20px_-2px_rgba(81,53,38,0.06)]">
+    <div class="bg-sunshine py-1 md:py-space-xs px-3 md:px-gutter border-b border-sunshine-hover">
+      <div class="max-w-7xl mx-auto flex items-center justify-center text-center text-[11px] md:text-xs text-cocoa font-bold">
+        <p class="w-full flex items-center justify-center gap-1.5 truncate">
+          <span class="material-symbols-outlined text-sm text-cocoa shrink-0">auto_awesome</span>
+          <span class="truncate">Free Delivery across Pakistan on Rs. 3,500+</span>
+          <span class="hidden sm:inline opacity-40">|</span>
+          <span class="hidden sm:inline material-symbols-outlined text-sm text-cocoa">chat</span>
+          <span class="hidden sm:inline">WhatsApp: +92 300 1234567</span>
+          <span class="hidden md:inline opacity-40">|</span>
+          <span class="hidden md:inline font-bold text-pink-accent bg-white/80 px-2.5 py-0.5 rounded-full shadow-xs">Join Cuddle Club for 10% Off</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="h-14 md:h-20 max-w-7xl mx-auto px-4 md:px-6 lg:px-12 flex items-center justify-between gap-2 md:gap-4">
+      <div class="flex items-center gap-2 md:gap-3">
+        <button id="mobileMenuBtn" type="button" onclick="openMobileMenu()" aria-label="Open navigation menu" class="md:hidden w-9 h-9 rounded-full bg-butter-light hover:bg-butter text-cocoa flex items-center justify-center transition-colors">
+          <span class="material-symbols-outlined text-xl">menu</span>
+        </button>
+        <a class="flex items-center" href="/">
+          <img alt="Fluffoo - Cuddles Forever" class="h-10 md:h-14 w-auto object-contain transition-transform hover:scale-105" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7oNymXvF4WfB5mKNwSsu_LTdrbvCWc4xvkwznr3v97v6fxSr4dAnBWBTV7uthM4VVS4LuVKCdboz5s2GIyH9O9M_3Wfclp2PHULVM2WQ5ZSWVjCRTlOKvBK_CU_Yf0Dh7mKwWMPLBvb5607fPwzk_OiCwa6Y2XM8ez33SYeOx--kAwI5zPc0dRibqMVqQSgiIca_S0MlO2QaBp1Yk4snFNi_ZCXWtzyzx6ajQATFPorwsgFcfFjou" width="400" height="400">
+        </a>
+      </div>
+
+      <div class="flex-1 max-w-xl mx-4 hidden md:block">
+        <div class="relative flex items-center">
+          <input id="headerSearchInput" oninput="syncShopSearch(this.value)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); applyShopFilters(); }" class="w-full bg-butter-light border border-butter/60 rounded-full py-2.5 pl-5 pr-12 text-cocoa text-sm placeholder:text-charcoal/70 focus:outline-none focus:bg-white focus:border-sunshine shadow-inner" placeholder="Search cuddly teddy bears, plushies, gift boxes..." type="text">
+          <button onclick="applyShopFilters()" aria-label="Search products" class="absolute right-1.5 w-9 h-9 rounded-full bg-sunshine hover:bg-sunshine-hover text-cocoa flex items-center justify-center transition-colors shadow-sm font-bold active:scale-[0.98]" type="button">
+            <span class="material-symbols-outlined text-lg">search</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 md:gap-3">
+        <a class="relative flex items-center gap-1 text-charcoal hover:text-pink-accent p-1.5 md:py-1.5 md:px-3 rounded-full transition-colors group cursor-pointer" href="#" onclick="showWishlistToast(event)">
+          <span class="material-symbols-outlined text-xl group-hover:scale-110 transition-transform text-pink-accent">favorite</span>
+          <span class="hidden lg:inline text-sm font-semibold">Wishlist</span>
+          <span id="headerWishlistCount" class="absolute -top-0.5 right-0 lg:right-auto lg:-top-1 lg:left-5 w-4 h-4 rounded-full bg-pink-accent text-white flex items-center justify-center font-bold text-[10px] shadow-sm">0</span>
+        </a>
+        <a class="hidden sm:flex items-center gap-1 text-charcoal hover:text-cocoa py-1.5 px-3 rounded-full transition-colors cursor-pointer" href="/admin" title="Staff &amp; Operations Login">
+          <span class="material-symbols-outlined text-xl">person</span>
+          <span class="hidden lg:inline text-sm font-semibold">Account</span>
+        </a>
+        <a class="flex items-center gap-1.5 md:gap-2 bg-butter hover:bg-sunshine py-1 px-2.5 md:py-1.5 md:px-4 rounded-full text-cocoa transition-[transform,opacity,box-shadow,background-color,border-color] shadow-sm border border-sunshine/50 cursor-pointer" href="#" onclick="openCartDrawer(event)">
+          <span class="material-symbols-outlined text-lg md:text-xl text-cocoa">shopping_bag</span>
+          <div class="flex flex-col text-left">
+            <span id="headerCartCount" class="text-[10px] md:text-xs text-charcoal leading-tight font-medium">0 items</span>
+            <span id="headerCartTotal" class="text-xs md:text-sm font-bold text-cocoa leading-tight">Rs. 0</span>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- Mobile Search Bar -->
+    <div class="px-4 pb-2 md:hidden">
+      <div class="relative flex items-center">
+        <input id="mobileSearchInput" oninput="syncShopSearch(this.value)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); applyShopFilters(); }" class="w-full bg-butter-light border border-butter/60 rounded-full py-1.5 pl-4 pr-10 text-cocoa text-xs placeholder:text-charcoal/70 focus:outline-none focus:bg-white focus:border-sunshine shadow-inner" placeholder="Search plushies, teddy bears..." type="text">
+        <button onclick="applyShopFilters()" aria-label="Search products" class="absolute right-1 w-7 h-7 rounded-full bg-sunshine hover:bg-sunshine-hover text-cocoa flex items-center justify-center transition-colors shadow-sm font-bold active:scale-[0.98]" type="button">
+          <span class="material-symbols-outlined text-sm">search</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Desktop Sub-Nav -->
+    <div class="bg-white border-t border-butter/40 shadow-[0_2px_10px_rgba(81,53,38,0.03)] hidden md:block">
+      <div class="max-w-7xl mx-auto px-6 lg:px-12">
+        <nav id="topMainNav" class="flex items-center justify-between gap-2 py-2 overflow-x-auto text-sm">
+          <a class="px-4 py-1.5 text-charcoal hover:text-cocoa hover:bg-butter-light font-semibold whitespace-nowrap rounded-full transition-colors" href="/">Home</a>
+          <a aria-current="page" class="px-4 py-1.5 whitespace-nowrap transition-colors bg-sunshine text-cocoa font-bold rounded-full shadow-sm flex items-center gap-1.5" href="/shop"><span>Shop All</span><span class="w-1.5 h-1.5 rounded-full bg-pink-accent inline-block"></span></a>
+          <a class="px-4 py-1.5 text-charcoal hover:text-cocoa hover:bg-butter-light font-semibold whitespace-nowrap rounded-full transition-colors" href="/shop?size=giant">Shop by Size</a>
+          <a class="px-4 py-1.5 text-charcoal hover:text-cocoa hover:bg-butter-light font-semibold whitespace-nowrap rounded-full transition-colors" href="/#character-section">Collections</a>
+          <a class="px-4 py-1.5 text-charcoal hover:text-cocoa hover:bg-butter-light font-semibold whitespace-nowrap rounded-full transition-colors" href="/shop?category=sleepies">Soft Plush &amp; Gifts</a>
+          <a class="px-4 py-1.5 text-charcoal hover:text-cocoa hover:bg-butter-light font-semibold whitespace-nowrap rounded-full transition-colors" href="/shop?category=bunny">For Kids</a>
+          <a class="px-4 py-1.5 text-charcoal hover:text-cocoa hover:bg-butter-light font-semibold whitespace-nowrap rounded-full transition-colors" href="/shop?category=teddy">For Her &amp; Him</a>
+          <a class="px-4 py-1.5 text-charcoal hover:text-cocoa hover:bg-butter-light font-semibold whitespace-nowrap rounded-full transition-colors" href="/shop?category=new">New Arrivals</a>
+          <a class="px-4 py-1.5 text-charcoal hover:text-cocoa hover:bg-butter-light font-semibold whitespace-nowrap rounded-full transition-colors" href="/track">Track Order</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobileNavBackdrop" onclick="closeMobileMenu()" class="hidden fixed inset-0 bg-cocoa/40 backdrop-blur-xs z-50 md:hidden"></div>
+  <aside id="mobileNavDrawer" class="fixed top-0 left-0 h-full w-72 max-w-[85vw] bg-ivory shadow-2xl z-50 transform -translate-x-full transition-transform duration-300 flex flex-col border-r border-butter md:hidden">
+    <div class="p-4 bg-white border-b border-butter flex items-center justify-between">
+      <span class="font-display text-xl font-bold text-cocoa">Fluffoo<span class="text-pink-accent">.</span> Menu</span>
+      <button type="button" onclick="closeMobileMenu()" aria-label="Close navigation menu" class="w-8 h-8 rounded-full bg-butter-light hover:bg-butter flex items-center justify-center text-cocoa font-bold">✕</button>
+    </div>
+    <nav class="flex-1 overflow-y-auto p-4 flex flex-col gap-1.5 text-sm font-semibold text-cocoa">
+      <a href="/" class="px-4 py-3 rounded-2xl hover:bg-butter-light transition-colors">Home</a>
+      <a href="/shop" class="px-4 py-3 rounded-2xl bg-sunshine/60 hover:bg-sunshine font-bold transition-colors">Shop All</a>
+      <a href="/shop?size=giant" class="px-4 py-3 rounded-2xl hover:bg-butter-light transition-colors">Giant Huggables</a>
+      <a href="/shop?category=teddy" class="px-4 py-3 rounded-2xl hover:bg-butter-light transition-colors">Teddy Bears</a>
+      <a href="/shop?category=bunny" class="px-4 py-3 rounded-2xl hover:bg-butter-light transition-colors">Bunnies &amp; Friends</a>
+      <a href="/shop?category=new" class="px-4 py-3 rounded-2xl hover:bg-butter-light transition-colors">New Arrivals</a>
+      <a href="/shop?category=sale" class="px-4 py-3 rounded-2xl hover:bg-butter-light transition-colors">On Sale</a>
+      <div class="my-2 border-t border-butter/60"></div>
+      <a href="/track" class="px-4 py-3 rounded-2xl hover:bg-butter-light transition-colors flex items-center gap-2"><span class="material-symbols-outlined text-base text-pink-accent">local_shipping</span> Track Order</a>
+      <a href="/admin" class="px-4 py-3 rounded-2xl hover:bg-butter-light transition-colors flex items-center gap-2 text-charcoal"><span class="material-symbols-outlined text-base">person</span> Admin Login</a>
+    </nav>
+  </aside>
+
+  <!-- Interactive Toast Notification -->
+  <div class="fixed bottom-6 right-6 z-50 transform translate-y-32 opacity-0 transition-[transform,opacity,box-shadow,background-color,border-color] duration-300 pointer-events-none flex items-center gap-3 bg-white px-4 py-2.5 rounded-full shadow-[0_12px_32px_-4px_rgba(255,213,42,0.4)] border border-sunshine" id="cuddleToast">
+    <div class="w-8 h-8 rounded-full bg-sunshine text-cocoa flex items-center justify-center font-bold">
+      <span class="material-symbols-outlined text-base">favorite</span>
+    </div>
+    <div class="flex flex-col pr-1">
+      <span class="text-[11px] text-cocoa uppercase font-bold tracking-wider">Squishy Hug Added!</span>
+      <span class="text-xs text-charcoal" id="toastMessage">Item added to your cuddle cart</span>
+    </div>
+  </div>
+
+  <!-- MAIN SHOP ALL CONTENT -->
+  <main class="w-full pt-28 md:pt-40 pb-16 bg-ivory min-h-screen">
+    <!-- Shop Hero Banner -->
+    <section class="max-w-7xl mx-auto px-4 md:px-6 lg:px-12 pt-4 pb-6">
+      <div class="relative overflow-hidden bg-gradient-to-br from-butter/75 via-butter-light to-white rounded-[2rem] p-6 md:p-10 border border-butter shadow-[0_12px_36px_rgba(255,213,42,0.14)]">
+        <div aria-hidden="true" class="absolute -top-12 -right-12 w-72 h-72 rounded-full bg-sunshine/30 blur-3xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div class="space-y-2">
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-xs font-semibold text-charcoal">
+              <a href="/" class="hover:text-pink-accent transition-colors">Home</a>
+              <span class="material-symbols-outlined text-sm">chevron_right</span>
+              <span class="text-cocoa font-bold">Shop All</span>
+            </nav>
+            <h1 class="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-cocoa leading-tight">
+              Shop All <span class="underline decoration-pink-accent decoration-wavy underline-offset-8">Cuddle Buddies</span>
+            </h1>
+            <p class="text-sm sm:text-base text-charcoal max-w-xl">
+              Handcrafted, cloud-soft plushies ready to ship across Pakistan with Cash on Delivery.
+            </p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="shopCountBadge" class="inline-flex items-center gap-1.5 bg-white px-4 py-2 rounded-full border border-butter shadow-xs text-xs font-bold text-cocoa">
+              <span class="w-2 h-2 rounded-full bg-pink-accent"></span>
+              <span>Loading plushies...</span>
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter & Sort Bar -->
+    <section class="max-w-7xl mx-auto px-4 md:px-6 lg:px-12 pb-6">
+      <div class="bg-white rounded-3xl p-4 md:p-5 border border-butter/70 shadow-xs space-y-4">
+        <!-- Category Pills -->
+        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="shopCategoryPills">
+          <button type="button" data-cat="all" onclick="setShopCategory('all', this)" class="shop-cat-pill shrink-0 px-4 py-2 rounded-full text-xs md:text-sm font-bold bg-sunshine text-cocoa border border-sunshine-hover shadow-xs transition-[transform,background-color] active:scale-[0.98]">All Plushies</button>
+          <button type="button" data-cat="teddy" onclick="setShopCategory('teddy', this)" class="shop-cat-pill shrink-0 px-4 py-2 rounded-full text-xs md:text-sm font-semibold bg-butter-light/70 hover:bg-butter text-cocoa border border-butter/70 transition-[transform,background-color] active:scale-[0.98]">Teddy Bears</button>
+          <button type="button" data-cat="bunny" onclick="setShopCategory('bunny', this)" class="shop-cat-pill shrink-0 px-4 py-2 rounded-full text-xs md:text-sm font-semibold bg-butter-light/70 hover:bg-butter text-cocoa border border-butter/70 transition-[transform,background-color] active:scale-[0.98]">Bunnies &amp; Friends</button>
+          <button type="button" data-cat="giant" onclick="setShopCategory('giant', this)" class="shop-cat-pill shrink-0 px-4 py-2 rounded-full text-xs md:text-sm font-semibold bg-butter-light/70 hover:bg-butter text-cocoa border border-butter/70 transition-[transform,background-color] active:scale-[0.98]">Giant Huggables</button>
+          <button type="button" data-cat="sleepies" onclick="setShopCategory('sleepies', this)" class="shop-cat-pill shrink-0 px-4 py-2 rounded-full text-xs md:text-sm font-semibold bg-butter-light/70 hover:bg-butter text-cocoa border border-butter/70 transition-[transform,background-color] active:scale-[0.98]">Sleepies &amp; Gifts</button>
+          <button type="button" data-cat="new" onclick="setShopCategory('new', this)" class="shop-cat-pill shrink-0 px-4 py-2 rounded-full text-xs md:text-sm font-semibold bg-butter-light/70 hover:bg-butter text-cocoa border border-butter/70 transition-[transform,background-color] active:scale-[0.98]">New Arrivals</button>
+          <button type="button" data-cat="sale" onclick="setShopCategory('sale', this)" class="shop-cat-pill shrink-0 px-4 py-2 rounded-full text-xs md:text-sm font-semibold bg-pink-light/60 hover:bg-pink-light text-pink-accent border border-pink-accent/20 transition-[transform,background-color] active:scale-[0.98]">On Sale</button>
+        </div>
+
+        <!-- Size Chips + Sort + Reset -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-butter/50">
+          <div class="flex flex-wrap items-center gap-1.5" id="shopSizeChips">
+            <span class="text-xs font-bold text-charcoal mr-1">Size:</span>
+            <button type="button" data-size="all" onclick="setShopSize('all', this)" class="shop-size-chip px-3 py-1 rounded-full text-xs font-bold bg-cocoa text-white transition-colors">All</button>
+            <button type="button" data-size="small" onclick="setShopSize('small', this)" class="shop-size-chip px-3 py-1 rounded-full text-xs font-semibold bg-butter-light hover:bg-butter text-cocoa transition-colors">Small Hugger</button>
+            <button type="button" data-size="large" onclick="setShopSize('large', this)" class="shop-size-chip px-3 py-1 rounded-full text-xs font-semibold bg-butter-light hover:bg-butter text-cocoa transition-colors">Large Hugger</button>
+            <button type="button" data-size="giant" onclick="setShopSize('giant', this)" class="shop-size-chip px-3 py-1 rounded-full text-xs font-semibold bg-butter-light hover:bg-butter text-cocoa transition-colors">Giant (50cm+)</button>
+          </div>
+
+          <div class="flex items-center gap-2 ml-auto">
+            <label for="shopSortSelect" class="text-xs font-bold text-charcoal">Sort:</label>
+            <select id="shopSortSelect" onchange="applyShopFilters()" class="bg-butter-light/70 border border-butter rounded-full px-3.5 py-1.5 text-xs font-bold text-cocoa focus:bg-white focus:outline-none">
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="discount">Biggest Savings</option>
+              <option value="newest">Newest First</option>
+            </select>
+            <button id="clearFiltersBtn" type="button" onclick="resetAllShopFilters()" class="hidden text-xs font-bold text-pink-accent hover:underline px-2 py-1">Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Product Grid -->
+    <section class="max-w-7xl mx-auto px-4 md:px-6 lg:px-12">
+      <div id="productGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 md:gap-6">
+        <!-- Populated dynamically -->
+        <div class="col-span-full py-16 text-center text-charcoal text-sm font-medium">Fluffing up your cuddle buddies...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer id="contact-footer" class="w-full bg-butter-light border-t border-butter/60 pt-12 pb-8">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10">
+        <div class="flex flex-col gap-3">
+          <a class="flex items-center" href="/">
+            <img alt="Fluffoo" class="h-12 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7oNymXvF4WfB5mKNwSsu_LTdrbvCWc4xvkwznr3v97v6fxSr4dAnBWBTV7uthM4VVS4LuVKCdboz5s2GIyH9O9M_3Wfclp2PHULVM2WQ5ZSWVjCRTlOKvBK_CU_Yf0Dh7mKwWMPLBvb5607fPwzk_OiCwa6Y2XM8ez33SYeOx--kAwI5zPc0dRibqMVqQSgiIca_S0MlO2QaBp1Yk4snFNi_ZCXWtzyzx6ajQATFPorwsgFcfFjou" width="400" height="400">
+          </a>
+          <p class="text-xs text-charcoal leading-relaxed">Crafting handcrafted comfort, squishy hugs, and luxury companionship across Pakistan.</p>
+        </div>
+        <div class="flex flex-col gap-2 text-sm">
+          <span class="font-bold text-cocoa">Shop &amp; Explore</span>
+          <a class="text-charcoal hover:text-cocoa transition-colors" href="/shop">All Plushies</a>
+          <a class="text-charcoal hover:text-cocoa transition-colors" href="/shop?category=teddy">Teddy Bears</a>
+          <a class="text-charcoal hover:text-cocoa transition-colors" href="/shop?category=bunny">Bunnies &amp; Friends</a>
+          <a class="text-charcoal hover:text-cocoa transition-colors" href="/shop?category=giant">Giant Huggables</a>
+        </div>
+        <div class="flex flex-col gap-2 text-sm">
+          <span class="font-bold text-cocoa">Customer Care</span>
+          <a class="text-charcoal hover:text-cocoa transition-colors font-bold" href="/track">Track Order</a>
+          <a class="text-charcoal hover:text-cocoa transition-colors" href="/">Home Page</a>
+          <a class="text-charcoal hover:text-cocoa transition-colors" href="/admin">Admin Portal</a>
+        </div>
+        <div class="flex flex-col gap-2 text-sm">
+          <span class="font-bold text-cocoa">Payment Methods in Pakistan</span>
+          <div class="flex flex-wrap items-center gap-1.5 text-cocoa font-semibold text-xs">
+            <span class="bg-white border border-butter px-2 py-0.5 rounded">COD</span>
+            <span class="bg-white border border-butter px-2 py-0.5 rounded">Visa</span>
+            <span class="bg-white border border-butter px-2 py-0.5 rounded">Mastercard</span>
+            <span class="bg-white border border-butter px-2 py-0.5 rounded">JazzCash</span>
+            <span class="bg-white border border-butter px-2 py-0.5 rounded">EasyPaisa</span>
+          </div>
+        </div>
+      </div>
+      <div class="pt-6 text-center text-charcoal text-xs flex flex-col md:flex-row items-center justify-between gap-2 border-t border-butter/60">
+        <p>© 2025 Fluffoo.pk (Fluffoo Cuddles Forever). All rights reserved. Crafted with love in Pakistan.</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= SLIDE-OVER CART DRAWER ================= -->
+  <div id="cartDrawerBackdrop" onclick="closeCartDrawer()" class="hidden fixed inset-0 bg-cocoa/40 backdrop-blur-xs z-50 transition-opacity"></div>
+  <aside id="cartDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-ivory shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col border-l border-butter">
+    <div class="p-5 bg-white border-b border-butter flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-sunshine-hover">shopping_bag</span>
+        <h3 class="font-display font-bold text-lg text-cocoa">Your Cuddle Bag</h3>
+      </div>
+      <button onclick="closeCartDrawer()" class="w-8 h-8 rounded-full bg-butter-light hover:bg-butter flex items-center justify-center text-cocoa transition-colors">✕</button>
+    </div>
+    <div class="bg-butter/40 px-5 py-2.5 border-b border-butter text-xs text-center font-semibold text-cocoa" id="drawerFreeShippingPrompt">
+      Free nationwide delivery on orders over Rs. 3,500
+    </div>
+    <div id="cartDrawerItems" class="flex-1 p-5 overflow-y-auto space-y-3"></div>
+    <div class="p-5 bg-white border-t border-butter space-y-4">
+      <div class="flex justify-between items-center text-cocoa font-bold">
+        <span>Subtotal</span>
+        <span id="drawerSubtotal" class="font-display text-xl text-pink-accent">Rs. 0</span>
+      </div>
+      <button onclick="openCheckoutModal()" class="w-full bg-sunshine hover:bg-sunshine-hover text-cocoa font-bold py-3.5 rounded-full shadow-md border border-sunshine-hover transition-[transform,opacity,box-shadow,background-color,border-color] flex items-center justify-center gap-2 active:scale-[0.98]">
+        <span>Proceed to Checkout</span>
+        <span class="material-symbols-outlined text-base">arrow_forward</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ================= CHECKOUT MODAL ================= -->
+  <div id="checkoutModal" class="hidden fixed inset-0 z-50 bg-cocoa/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-ivory rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-6 md:p-8 shadow-2xl border border-butter space-y-6">
+      <div class="flex items-center justify-between pb-4 border-b border-butter">
+        <div>
+          <span class="text-xs uppercase tracking-wider font-bold text-pink-accent">Smooth Guest Checkout</span>
+          <h2 class="font-display text-2xl font-bold text-cocoa">Complete Your Cuddle Order</h2>
+        </div>
+        <button onclick="closeCheckoutModal()" class="w-8 h-8 rounded-full bg-white hover:bg-butter flex items-center justify-center text-cocoa border border-butter">✕</button>
+      </div>
+      <div id="checkoutError" class="hidden p-3 rounded-2xl bg-red-100 border border-red-300 text-red-800 text-xs font-bold"></div>
+      <form id="checkoutForm" onsubmit="submitOrder(event)" class="space-y-4 text-xs">
+        <div class="bg-white p-4 rounded-2xl border border-butter/60 space-y-3">
+          <h4 class="font-bold text-cocoa text-sm flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-sunshine-hover text-base">person</span> 1. Delivery Contact
+          </h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-charcoal mb-1">Full Name *</label>
+              <input type="text" id="custName" required placeholder="e.g. Fatima Ali" class="w-full bg-butter-light/50 border border-butter rounded-xl p-2.5 text-cocoa font-medium focus:bg-white focus:outline-none">
+            </div>
+            <div>
+              <label class="block font-bold text-charcoal mb-1">Mobile Number (WhatsApp) *</label>
+              <input type="text" id="custPhone" required placeholder="e.g. 03001234567" class="w-full bg-butter-light/50 border border-butter rounded-xl p-2.5 text-cocoa font-medium focus:bg-white focus:outline-none">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block font-bold text-charcoal mb-1">Email Address (Optional)</label>
+              <input type="email" id="custEmail" placeholder="e.g. fatima@gmail.com" class="w-full bg-butter-light/50 border border-butter rounded-xl p-2.5 text-cocoa font-medium focus:bg-white focus:outline-none">
+            </div>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-butter/60 space-y-3">
+          <h4 class="font-bold text-cocoa text-sm flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-sunshine-hover text-base">home_pin</span> 2. Delivery Address
+          </h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-bold text-charcoal mb-1">City *</label>
+              <select id="checkoutCity" onchange="updateCheckoutSummary()" required class="w-full bg-butter-light/50 border border-butter rounded-xl p-2.5 text-cocoa font-medium focus:bg-white focus:outline-none">
+                <option value="">Select your city...</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-charcoal mb-1">Area / Sector *</label>
+              <input type="text" id="custArea" required placeholder="e.g. DHA Phase 5, Gulberg III" class="w-full bg-butter-light/50 border border-butter rounded-xl p-2.5 text-cocoa font-medium focus:bg-white focus:outline-none">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block font-bold text-charcoal mb-1">Complete Street Address *</label>
+              <input type="text" id="custAddress" required placeholder="House/Apartment #, Street, Landmark" class="w-full bg-butter-light/50 border border-butter rounded-xl p-2.5 text-cocoa font-medium focus:bg-white focus:outline-none">
+            </div>
+            <div class="md:col-span-2">
+              <label class="block font-bold text-charcoal mb-1">Gift Card Message / Order Notes (Optional)</label>
+              <textarea id="custNotes" rows="2" placeholder="Special handwritten gift card message or delivery instructions..." class="w-full bg-butter-light/50 border border-butter rounded-xl p-2 text-cocoa font-medium focus:bg-white focus:outline-none"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-butter/60 flex items-center gap-2">
+          <input type="text" id="checkoutCouponInput" placeholder="Enter coupon (e.g. CUDDLE10)" class="flex-1 bg-butter-light/40 border border-butter rounded-xl px-3 py-2 text-cocoa uppercase font-bold focus:outline-none focus:bg-white">
+          <button type="button" onclick="applyCoupon()" class="px-4 py-2 bg-butter hover:bg-sunshine text-cocoa font-bold rounded-xl transition-[transform,background-color] active:scale-[0.98]">Apply</button>
+        </div>
+        <p id="couponStatus"></p>
+        <div class="bg-white p-4 rounded-2xl border border-butter/60 space-y-3">
+          <h4 class="font-bold text-cocoa text-sm flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-sunshine-hover text-base">payments</span> 3. Payment Method
+          </h4>
+          <div class="space-y-2">
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-butter cursor-pointer hover:bg-butter-light/40 transition-colors">
+              <input type="radio" name="payment_method" value="cod" checked onchange="handlePaymentMethodChange()" class="text-sunshine focus:ring-sunshine">
+              <div>
+                <strong class="text-cocoa font-bold block">Cash on Delivery (COD)</strong>
+                <span class="text-charcoal text-[11px]">Pay cash when your squishy cuddle companion arrives at your doorstep.</span>
+              </div>
+            </label>
+            <label class="flex items-center gap-3 p-3 rounded-xl border border-butter cursor-pointer hover:bg-butter-light/40 transition-colors">
+              <input type="radio" name="payment_method" value="manual_online" onchange="handlePaymentMethodChange()" class="text-sunshine focus:ring-sunshine">
+              <div>
+                <strong class="text-cocoa font-bold block">Manual Online Payment / Bank Transfer / Mobile Wallet</strong>
+                <span class="text-charcoal text-[11px]">Transfer via Meezan Bank, JazzCash, or EasyPaisa &amp; upload proof for human verification.</span>
+              </div>
+            </label>
+          </div>
+          <div id="manualPaymentFields" class="hidden mt-3 pt-3 border-t border-butter/60 space-y-3">
+            <div id="bankDetailsBox"></div>
+            <div>
+              <label class="block font-bold text-cocoa mb-1">Upload Payment Screenshot / Receipt (.jpg, .png, .pdf) *</label>
+              <input type="file" id="proofFileInput" accept=".jpg,.jpeg,.png,.pdf" class="w-full bg-butter-light/50 border border-butter rounded-xl p-2 text-cocoa">
+            </div>
+            <div>
+              <label class="block font-bold text-cocoa mb-1">Transaction Reference / ID (Optional)</label>
+              <input type="text" id="txRefInput" placeholder="e.g. TRX-98234729" class="w-full bg-butter-light/50 border border-butter rounded-xl p-2.5 text-cocoa">
+            </div>
+          </div>
+        </div>
+        <div class="bg-butter/50 p-4 rounded-2xl border border-butter space-y-1.5 text-cocoa font-medium">
+          <div class="flex justify-between"><span>Items Subtotal:</span><strong id="checkoutSubtotal">Rs. 0</strong></div>
+          <div class="flex justify-between"><span>Coupon Discount:</span><strong id="checkoutDiscount" class="text-emerald-700">Rs. 0</strong></div>
+          <div class="flex justify-between"><span>Nationwide Delivery:</span><strong id="checkoutDelivery">Rs. 250</strong></div>
+          <div class="flex justify-between pt-2 border-t border-butter text-sm font-bold text-cocoa">
+            <span>Total Payable Amount:</span>
+            <span id="checkoutTotal" class="font-display text-xl text-pink-accent">Rs. 0</span>
+          </div>
+        </div>
+        <button type="submit" id="placeOrderBtn" class="w-full py-4 rounded-full bg-sunshine hover:bg-sunshine-hover text-cocoa font-display font-bold text-base shadow-lg transition-[transform,background-color] border border-sunshine-hover active:scale-[0.98]">
+          Complete Cuddle Order
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= ORDER CONFIRMATION DIALOG ================= -->
+  <div id="orderConfirmationModal" class="hidden fixed inset-0 z-50 bg-cocoa/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-8 text-center space-y-5 border border-butter shadow-2xl">
+      <div class="w-16 h-16 mx-auto rounded-full bg-sunshine text-cocoa flex items-center justify-center shadow-md">
+        <span class="material-symbols-outlined text-3xl">celebration</span>
+      </div>
+      <div>
+        <span class="text-xs font-bold uppercase tracking-wider text-pink-accent">Order Confirmed!</span>
+        <h3 class="font-display text-2xl font-bold text-cocoa mt-1">Thank You for Your Cuddle Order</h3>
+        <p class="text-xs text-charcoal mt-1">We are preparing your squishy friend with boundless love.</p>
+      </div>
+      <div class="bg-butter-light/60 p-4 rounded-2xl border border-butter text-left text-xs space-y-1.5 text-cocoa">
+        <div class="flex justify-between"><span class="text-charcoal">Order Number:</span><strong id="confirmOrderNumber" class="font-mono text-amber-800 font-bold"></strong></div>
+        <div class="flex justify-between"><span class="text-charcoal">Recipient:</span><span id="confirmRecipient"></span></div>
+        <div class="flex justify-between"><span class="text-charcoal">Payment:</span><span id="confirmMethod" class="font-semibold"></span></div>
+        <div class="flex justify-between pt-1 border-t border-butter text-sm font-bold"><span>Total Payable:</span><span id="confirmTotal" class="text-pink-accent"></span></div>
+      </div>
+      <div class="space-y-2 pt-2">
+        <a id="confirmWhatsAppBtn" href="#" target="_blank" class="w-full py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-xs rounded-full shadow-sm flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-base">chat</span> Notify on WhatsApp
+        </a>
+        <a id="confirmTrackBtn" href="#" class="w-full py-3 bg-butter-light hover:bg-butter text-cocoa font-bold text-xs rounded-full border border-butter flex items-center justify-center gap-1">
+          <span class="material-symbols-outlined text-base">local_shipping</span> Track This Order
+        </a>
+        <button onclick="closeConfirmationModal()" class="w-full py-2.5 text-xs text-charcoal hover:underline">Continue Shopping</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/storefront.js"></script>
+  <script>
+    let shopCategory = 'all';
+    let shopSize = 'all';
+    let shopSearchQuery = '';
+
+    function openMobileMenu() {
+      const drawer = document.getElementById('mobileNavDrawer');
+      const backdrop = document.getElementById('mobileNavBackdrop');
+      if (drawer) drawer.classList.remove('-translate-x-full');
+      if (backdrop) backdrop.classList.remove('hidden');
+    }
+
+    function closeMobileMenu() {
+      const drawer = document.getElementById('mobileNavDrawer');
+      const backdrop = document.getElementById('mobileNavBackdrop');
+      if (drawer) drawer.classList.add('-translate-x-full');
+      if (backdrop) backdrop.classList.add('hidden');
+    }
+
+    function toggleWishlist(btn) {
+      const countEl = document.getElementById('headerWishlistCount');
+      const icon = btn ? btn.querySelector('.material-symbols-outlined') : null;
+      const isSaved = icon && icon.textContent.trim() === 'favorite';
+      if (icon) icon.textContent = isSaved ? 'favorite_border' : 'favorite';
+      if (countEl) {
+        const cur = parseInt(countEl.textContent || '0', 10) || 0;
+        countEl.textContent = String(Math.max(0, cur + (isSaved ? -1 : 1)));
+        if (typeof window.triggerBadgePop === 'function') window.triggerBadgePop(countEl);
+      }
+      if (typeof showToast === 'function') {
+        showToast(isSaved ? 'Removed from wishlist' : 'Saved to your Cuddle Wishlist!');
+      }
+    }
+
+    function showWishlistToast(e) {
+      if (e) e.preventDefault();
+      if (typeof showToast === 'function') showToast('Tap the heart on any plushie to save favorites!');
+    }
+
+    function syncShopSearch(val) {
+      shopSearchQuery = (val || '').trim();
+      const d = document.getElementById('headerSearchInput');
+      const m = document.getElementById('mobileSearchInput');
+      if (d && d.value !== val) d.value = val;
+      if (m && m.value !== val) m.value = val;
+      applyShopFilters();
+    }
+
+    function setShopCategory(cat, btn) {
+      shopCategory = cat || 'all';
+      document.querySelectorAll('.shop-cat-pill').forEach(el => {
+        const active = el.dataset.cat === shopCategory;
+        el.className = active
+          ? 'shop-cat-pill shrink-0 px-4 py-2 rounded-full text-xs md:text-sm font-bold bg-sunshine text-cocoa border border-sunshine-hover shadow-xs transition-[transform,background-color] active:scale-[0.98]'
+          : 'shop-cat-pill shrink-0 px-4 py-2 rounded-full text-xs md:text-sm font-semibold bg-butter-light/70 hover:bg-butter text-cocoa border border-butter/70 transition-[transform,background-color] active:scale-[0.98]';
+      });
+      applyShopFilters();
+    }
+
+    function setShopSize(size, btn) {
+      shopSize = size || 'all';
+      document.querySelectorAll('.shop-size-chip').forEach(el => {
+        const active = el.dataset.size === shopSize;
+        el.className = active
+          ? 'shop-size-chip px-3 py-1 rounded-full text-xs font-bold bg-cocoa text-white transition-colors'
+          : 'shop-size-chip px-3 py-1 rounded-full text-xs font-semibold bg-butter-light hover:bg-butter text-cocoa transition-colors';
+      });
+      applyShopFilters();
+    }
+
+    function resetAllShopFilters() {
+      shopSearchQuery = '';
+      const d = document.getElementById('headerSearchInput');
+      const m = document.getElementById('mobileSearchInput');
+      if (d) d.value = '';
+      if (m) m.value = '';
+      const sortEl = document.getElementById('shopSortSelect');
+      if (sortEl) sortEl.value = 'featured';
+      setShopCategory('all');
+      setShopSize('all');
+    }
+
+    function applyShopFilters() {
+      if (typeof catalogProducts === 'undefined' || !catalogProducts.length) return;
+      let list = [...catalogProducts];
+
+      if (shopSearchQuery) {
+        const q = shopSearchQuery.toLowerCase();
+        list = list.filter(p =>
+          (p.name && p.name.toLowerCase().includes(q)) ||
+          (p.short_description && p.short_description.toLowerCase().includes(q)) ||
+          (p.category_name && p.category_name.toLowerCase().includes(q)) ||
+          (p.slug && p.slug.toLowerCase().includes(q))
+        );
+      }
+
+      if (shopCategory !== 'all') {
+        list = list.filter(p => {
+          const text = `${p.name || ''} ${p.slug || ''} ${p.category_name || ''} ${p.short_description || ''}`.toLowerCase();
+          if (shopCategory === 'teddy') return text.includes('teddy') || text.includes('bear');
+          if (shopCategory === 'bunny') return text.includes('bunny') || text.includes('rabbit') || text.includes('dino') || text.includes('panda');
+          if (shopCategory === 'giant') return text.includes('giant') || text.includes('long') || text.includes('50cm') || text.includes('55cm') || text.includes('pillow');
+          if (shopCategory === 'sleepies') return text.includes('sleep') || text.includes('warm') || text.includes('pouch') || text.includes('gift');
+          if (shopCategory === 'new') return Boolean(p.is_featured) || text.includes('new');
+          if (shopCategory === 'sale') return Number(p.discount_percentage) > 0 || (p.sale_price && p.sale_price < p.regular_price);
+          return true;
+        });
+      }
+
+      if (shopSize !== 'all') {
+        list = list.filter(p => {
+          const text = `${p.name || ''} ${p.short_description || ''} ${p.size || ''}`.toLowerCase();
+          if (shopSize === 'small') return text.includes('small') || text.includes('25cm') || text.includes('30cm') || (!text.includes('giant') && !text.includes('50cm') && !text.includes('55cm'));
+          if (shopSize === 'large') return text.includes('large') || text.includes('40cm') || text.includes('45cm');
+          if (shopSize === 'giant') return text.includes('giant') || text.includes('50cm') || text.includes('55cm') || text.includes('4ft') || text.includes('5ft');
+          return true;
+        });
+      }
+
+      const sortVal = (document.getElementById('shopSortSelect') || {}).value || 'featured';
+      const priceOf = p => Number(p.sale_price || p.regular_price || 0);
+      if (sortVal === 'price-asc') list.sort((a, b) => priceOf(a) - priceOf(b));
+      else if (sortVal === 'price-desc') list.sort((a, b) => priceOf(b) - priceOf(a));
+      else if (sortVal === 'discount') list.sort((a, b) => (b.discount_percentage || 0) - (a.discount_percentage || 0));
+      else if (sortVal === 'newest') list.sort((a, b) => (b.id || 0) - (a.id || 0));
+
+      const countBadge = document.getElementById('shopCountBadge');
+      if (countBadge) {
+        countBadge.innerHTML = `<span class="w-2 h-2 rounded-full bg-pink-accent"></span><span>${list.length} Cuddle ${list.length === 1 ? 'Buddy' : 'Buddies'}</span>`;
+      }
+
+      const clearBtn = document.getElementById('clearFiltersBtn');
+      const hasActiveFilter = shopCategory !== 'all' || shopSize !== 'all' || Boolean(shopSearchQuery) || sortVal !== 'featured';
+      if (clearBtn) clearBtn.classList.toggle('hidden', !hasActiveFilter);
+
+      if (typeof renderCatalogGrid === 'function') {
+        renderCatalogGrid(list, hasActiveFilter ? `${list.length} filtered` : '');
+        const notice = document.getElementById('searchResultsNotice');
+        if (notice) notice.remove();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const qCat = params.get('category');
+      const qSize = params.get('size');
+      const qSearch = params.get('search') || params.get('q');
+      if (qCat) {
+        const btn = document.querySelector(`.shop-cat-pill[data-cat="${qCat}"]`);
+        if (btn) setShopCategory(qCat, btn);
+      }
+      if (qSize) {
+        const btn = document.querySelector(`.shop-size-chip[data-size="${qSize}"]`);
+        if (btn) setShopSize(qSize, btn);
+      }
+      if (qSearch) syncShopSearch(qSearch);
+
+      const waitForProducts = setInterval(() => {
+        if (typeof catalogProducts !== 'undefined' && catalogProducts.length > 0) {
+          clearInterval(waitForProducts);
+          applyShopFilters();
+        }
+      }, 60);
+      setTimeout(() => clearInterval(waitForProducts), 8000);
+    });
+  </script>
+</body>
+</html>

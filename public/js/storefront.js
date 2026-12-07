@@ -168,7 +168,8 @@ function renderCatalogGrid(productsToRender, filterLabel) {
   }
 
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-  const shouldCapMobile = isMobile && !activeLabel && !showAllMobileProducts && displayProducts.length > 6;
+  const isShopPage = typeof window !== 'undefined' && window.location.pathname.startsWith('/shop');
+  const shouldCapMobile = isMobile && !isShopPage && !activeLabel && !showAllMobileProducts && displayProducts.length > 6;
   const productsToShow = shouldCapMobile ? displayProducts.slice(0, 6) : displayProducts;
 
   grid.innerHTML = productsToShow.map((p, idx) => {
@@ -331,6 +332,10 @@ function handleNavAction(event, action) {
     return;
   }
   if (action === 'shop-all') {
+    if (!window.location.pathname.startsWith('/shop')) {
+      window.location.href = '/shop';
+      return;
+    }
     resetCatalogFilter();
     scrollToSectionId('shop-section');
     return;
