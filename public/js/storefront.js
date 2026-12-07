@@ -225,7 +225,7 @@ function renderCatalogGrid(productsToRender, filterLabel) {
     const wrap = document.createElement('div');
     wrap.id = 'mobileShowAllWrap';
     wrap.className = 'mt-8 text-center';
-    wrap.innerHTML = `<a href="/shop" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-sunshine hover:bg-sunshine-hover text-cocoa font-bold text-sm shadow-sm border border-sunshine-hover active:scale-[0.98] transition-[transform,background-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine"><span>Explore All ${displayProducts.length} Plushies</span><span class="material-symbols-outlined text-base">arrow_forward</span></a>`;
+    wrap.innerHTML = `<a href="/shop" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-sunshine hover:bg-sunshine-hover text-cocoa font-bold text-sm shadow-sm border border-sunshine-hover active:scale-[0.98] transition-[transform,background-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine"><span>Explore All Plushies</span><span class="material-symbols-outlined text-base">arrow_forward</span></a>`;
     grid.parentNode.insertBefore(wrap, grid.nextSibling);
   }
 }
