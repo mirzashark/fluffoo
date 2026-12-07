@@ -37,6 +37,127 @@
   <style>
     .tab-content { display: none; }
     .tab-content.active { display: block; }
+    .rich-content:empty::before {
+      content: attr(data-placeholder);
+      color: #94a3b8;
+      pointer-events: none;
+    }
+    .rich-content h2 {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 1.375rem;
+      font-weight: 700;
+      color: #513526;
+      margin: 1.25rem 0 0.5rem;
+      line-height: 1.3;
+    }
+    .rich-content h3 {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 1.125rem;
+      font-weight: 700;
+      color: #513526;
+      margin: 1rem 0 0.5rem;
+      line-height: 1.35;
+    }
+    .rich-content h4 {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #513526;
+      margin: 0.75rem 0 0.4rem;
+    }
+    .rich-content p {
+      margin-bottom: 0.75rem;
+      line-height: 1.7;
+      color: #65564E;
+    }
+    .rich-content strong, .rich-content b {
+      color: #513526;
+      font-weight: 700;
+    }
+    .rich-content em, .rich-content i {
+      font-style: italic;
+    }
+    .rich-content u {
+      text-decoration: underline;
+    }
+    .rich-content ul {
+      list-style-type: disc;
+      padding-left: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .rich-content ol {
+      list-style-type: decimal;
+      padding-left: 1.5rem;
+      margin-bottom: 0.75rem;
+    }
+    .rich-content li {
+      margin-bottom: 0.25rem;
+    }
+    .rich-content img {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border-radius: 1.5rem;
+      margin: 1rem 0;
+      display: block;
+    }
+    .rich-content video {
+      width: 100%;
+      max-width: 100%;
+      height: auto;
+      border-radius: 1.5rem;
+      margin: 1rem 0;
+      background: #000;
+      display: block;
+    }
+    .rich-content iframe {
+      width: 100%;
+      max-width: 100%;
+      aspect-ratio: 16/9;
+      border-radius: 1.5rem;
+      margin: 1rem 0;
+      display: block;
+    }
+    .rich-content .aspect-video iframe {
+      margin: 0;
+      border: 0;
+    }
+    .desc-media-wrap {
+      position: relative;
+    }
+    [data-media-selected="1"] {
+      outline: 3px solid #f59e0b;
+      outline-offset: 3px;
+      border-radius: 1rem;
+    }
+    .desc-media-remove-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 20;
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-weight: 700;
+      font-size: 16px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.15s ease, background-color 0.15s ease;
+      cursor: pointer;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .desc-media-wrap:hover .desc-media-remove-btn,
+    [data-media-selected="1"] .desc-media-remove-btn {
+      opacity: 1;
+    }
+    .desc-media-remove-btn:hover {
+      background: #e11d48;
+    }
   </style>
 </head>
 <body class="bg-adminbg font-body text-slate-800 antialiased min-h-screen">
@@ -57,12 +178,12 @@
       <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
           <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Staff Email</label>
-          <input type="email" id="loginEmail" required value="admin@fluffoo.pk"
+          <input type="email" id="loginEmail" required placeholder="staff@fluffoo.pk"
             class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:bg-white focus:border-amber-400">
         </div>
         <div>
           <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1">Password</label>
-          <input type="password" id="loginPassword" required value="FluffooAdmin2026!"
+          <input type="password" id="loginPassword" required placeholder="Enter password"
             class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:bg-white focus:border-amber-400">
         </div>
         <button type="submit" id="loginBtn"
@@ -72,8 +193,7 @@
       </form>
 
       <div class="mt-6 pt-6 border-t border-slate-100 text-center">
-        <p class="text-[11px] text-slate-400 font-medium">Default staff accounts seeded: <br><span class="font-mono text-slate-600">admin@fluffoo.pk</span> / <span class="font-mono text-slate-600">payments@fluffoo.pk</span></p>
-        <a href="/" class="inline-block mt-3 text-xs font-bold text-amber-700 hover:underline">← Return to Storefront</a>
+        <a href="/" class="inline-block text-xs font-bold text-amber-700 hover:underline">← Return to Storefront</a>
       </div>
     </div>
   </div>
@@ -110,6 +230,9 @@
         <button onclick="switchTab('products')" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition-colors text-slate-300" data-tab="products">
           <span class="material-symbols-outlined text-lg text-pink-400">category</span> Products &amp; Catalog
         </button>
+        <button onclick="switchTab('categories')" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition-colors text-slate-300" data-tab="categories">
+          <span class="material-symbols-outlined text-lg text-lime-400">sell</span> Categories
+        </button>
         <button onclick="switchTab('inventory')" class="nav-item w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition-colors text-slate-300" data-tab="inventory">
           <span class="flex items-center gap-3"><span class="material-symbols-outlined text-lg text-indigo-400">inventory_2</span> Inventory Alerts</span>
           <span id="navLowStockBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500 text-white">0</span>
@@ -125,6 +248,9 @@
         </button>
         <button onclick="switchTab('settings')" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition-colors text-slate-300" data-tab="settings">
           <span class="material-symbols-outlined text-lg text-amber-200">settings</span> Store Settings
+        </button>
+        <button onclick="switchTab('staff')" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition-colors text-slate-300" data-tab="staff">
+          <span class="material-symbols-outlined text-lg text-rose-400">manage_accounts</span> Admin Users
         </button>
       </nav>
 
@@ -304,11 +430,16 @@
 
         <!-- ================= 4. PRODUCTS & CATALOG (SRS § 7.4) ================= -->
         <div id="tab-products" class="tab-content space-y-4">
-          <div class="flex justify-between items-center bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+          <div class="flex flex-wrap justify-between items-center gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
             <h3 class="font-display font-bold text-base text-slate-800">Catalog Products</h3>
-            <button onclick="openProductModal()" class="px-4 py-2 bg-sunshine hover:bg-sunshine-hover text-cocoa font-bold text-xs rounded-xl shadow-xs flex items-center gap-1 border border-sunshine-hover">
-              <span class="material-symbols-outlined text-base">add</span> Add New Product
-            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="switchTab('categories')" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl flex items-center gap-1 transition-colors">
+                <span class="material-symbols-outlined text-sm">sell</span> Manage Categories
+              </button>
+              <button onclick="openProductModal()" class="px-4 py-2 bg-sunshine hover:bg-sunshine-hover text-cocoa font-bold text-xs rounded-xl shadow-xs flex items-center gap-1 border border-sunshine-hover">
+                <span class="material-symbols-outlined text-base">add</span> Add New Product
+              </button>
+            </div>
           </div>
 
           <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
@@ -329,6 +460,22 @@
                 <tbody id="productsAdminTable" class="divide-y divide-slate-100"></tbody>
               </table>
             </div>
+          </div>
+        </div>
+
+        <!-- ================= 4B. CATEGORIES MANAGEMENT ================= -->
+        <div id="tab-categories" class="tab-content space-y-4">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+            <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+              <div>
+                <h3 class="font-display font-bold text-base text-slate-800">Product Categories</h3>
+                <p class="text-xs text-slate-500">Organize plushies into storefront categories and control display order.</p>
+              </div>
+              <button type="button" onclick="openCategoryModal()" class="px-4 py-2 bg-sunshine hover:bg-sunshine-hover text-cocoa font-bold text-xs rounded-xl shadow-xs flex items-center gap-1 border border-sunshine-hover">
+                <span class="material-symbols-outlined text-base">add</span> + Add Category
+              </button>
+            </div>
+            <div id="categoriesAdminTable" class="space-y-3"></div>
           </div>
         </div>
 
@@ -515,6 +662,22 @@
           </div>
         </div>
 
+        <!-- ================= 10. ADMIN USERS / STAFF (Super Admin) ================= -->
+        <div id="tab-staff" class="tab-content space-y-4">
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+            <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+              <div>
+                <h3 class="font-display font-bold text-base text-slate-800">Admin Users &amp; Staff Roles</h3>
+                <p class="text-xs text-slate-500">Manage back-office staff accounts, roles, and access status.</p>
+              </div>
+              <button type="button" id="addStaffBtn" onclick="openStaffModal()" class="px-4 py-2 bg-cocoa text-white font-bold text-xs rounded-xl hover:bg-cocoa/90 flex items-center gap-1.5 shadow-xs">
+                <span class="material-symbols-outlined text-sm">person_add</span> + Add Admin User
+              </button>
+            </div>
+            <div id="staffTable" class="space-y-3"></div>
+          </div>
+        </div>
+
       </main>
     </div>
   </div>
@@ -614,20 +777,199 @@
     </div>
   </div>
 
-  <!-- ================= PRODUCT ADD / EDIT MODAL (SRS § 7.4) ================= -->
-  <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
-      <!-- Modal Header -->
+  <!-- ================= CATEGORY CREATE / EDIT MODAL ================= -->
+  <div id="categoryModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl">
       <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/70">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Catalog Organization</span>
+          <h3 id="categoryModalTitle" class="font-display text-lg font-bold text-cocoa">Add Category</h3>
+        </div>
+        <button type="button" onclick="closeCategoryModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-500">✕</button>
+      </div>
+
+      <form id="categoryForm" onsubmit="handleSaveCategory(event)" class="p-6 space-y-4 text-xs">
+        <input type="hidden" id="catId">
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Category Name *</label>
+          <input type="text" id="catName" required placeholder="e.g. Giant Plushies" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">URL Slug <span class="text-[10px] font-normal text-slate-400">(optional — auto-generated if blank)</span></label>
+          <input type="text" id="catSlug" placeholder="e.g. giant-plushies" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-mono text-slate-600 focus:ring-2 focus:ring-amber-500 outline-none">
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Description</label>
+          <textarea id="catDescription" rows="2" placeholder="Short description for this category..." class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Category Image URL (Optional)</label>
+          <div class="flex gap-2">
+            <input type="text" id="catImageUrl" placeholder="https://... or /uploads/products/..." class="flex-1 bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+            <label class="px-3 py-2 bg-slate-200 hover:bg-slate-300 rounded-xl font-bold text-slate-700 cursor-pointer flex items-center gap-1 shrink-0">
+              <span class="material-symbols-outlined text-sm">upload</span> Upload
+              <input type="file" accept="image/*" class="hidden" onchange="uploadCategoryImage(this)">
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 items-center">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Display Order</label>
+            <input type="number" id="catDisplayOrder" value="0" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer font-bold text-slate-700 pt-4">
+            <input type="checkbox" id="catIsActive" checked class="w-4 h-4 rounded text-amber-500 focus:ring-amber-400">
+            <span>Active &amp; Visible</span>
+          </label>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeCategoryModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl">Cancel</button>
+          <button type="submit" id="saveCategoryBtn" class="px-5 py-2 bg-cocoa hover:bg-cocoa/90 text-white font-bold rounded-xl shadow-xs">Save Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= STAFF CREATE / EDIT MODAL ================= -->
+  <div id="staffModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/70">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Staff Access</span>
+          <h3 id="staffModalTitle" class="font-display text-lg font-bold text-cocoa">Add Admin User</h3>
+        </div>
+        <button type="button" onclick="closeStaffModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-500">✕</button>
+      </div>
+
+      <form id="staffForm" onsubmit="handleSaveStaff(event)" class="p-6 space-y-4 text-xs">
+        <input type="hidden" id="staffId">
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Full Name *</label>
+          <input type="text" id="staffFullName" required placeholder="e.g. Ayesha Khan" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Staff Email *</label>
+          <input type="email" id="staffEmail" required placeholder="e.g. ayesha@fluffoo.pk" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Role *</label>
+          <select id="staffRole" required class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-semibold focus:ring-2 focus:ring-amber-500 outline-none">
+            <option value="super_admin">Super Admin</option>
+            <option value="order_manager">Order Manager</option>
+            <option value="product_manager">Product Manager</option>
+            <option value="payment_manager">Payment Manager</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Password <span id="staffPasswordHint" class="text-[10px] font-normal text-slate-400">(required)</span></label>
+          <input type="password" id="staffPassword" placeholder="Minimum 6 characters" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+        </div>
+
+        <label class="flex items-center gap-2 cursor-pointer font-bold text-slate-700 pt-1">
+          <input type="checkbox" id="staffIsActive" checked class="w-4 h-4 rounded text-amber-500 focus:ring-amber-400">
+          <span>Active Account (can sign in to Admin Portal)</span>
+        </label>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeStaffModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl">Cancel</button>
+          <button type="submit" id="saveStaffBtn" class="px-5 py-2 bg-cocoa hover:bg-cocoa/90 text-white font-bold rounded-xl shadow-xs">Save User</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= COUPON CREATE / EDIT MODAL (SRS § 7.11) ================= -->
+  <div id="couponModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50/70">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Promotions</span>
+          <h3 id="couponModalTitle" class="font-display text-lg font-bold text-cocoa">Create Coupon</h3>
+        </div>
+        <button type="button" onclick="closeCouponModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-500">✕</button>
+      </div>
+
+      <form id="couponForm" onsubmit="handleSaveCoupon(event)" class="p-6 space-y-4 text-xs">
+        <input type="hidden" id="couponId">
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Coupon Code *</label>
+          <input type="text" id="couponCode" required placeholder="e.g. WINTER20" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-sm font-mono uppercase focus:ring-2 focus:ring-amber-500 outline-none" oninput="this.value = this.value.toUpperCase().replace(/\s+/g, '')">
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Discount Type *</label>
+            <select id="couponDiscountType" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-semibold focus:ring-2 focus:ring-amber-500 outline-none">
+              <option value="percentage">Percentage (% Off)</option>
+              <option value="fixed">Fixed Amount (Rs. Off)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Discount Value *</label>
+            <input type="number" id="couponDiscountValue" required min="1" step="any" placeholder="e.g. 20" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Minimum Order Value (PKR)</label>
+            <input type="number" id="couponMinOrder" min="0" value="0" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Max Discount Cap (PKR, Optional)</label>
+            <input type="number" id="couponMaxDiscount" min="1" placeholder="No cap" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Usage Limit (Optional)</label>
+            <input type="number" id="couponUsageLimit" min="1" placeholder="Unlimited" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Expiry Date (Optional)</label>
+            <input type="date" id="couponExpiryDate" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+          </div>
+        </div>
+
+        <label class="flex items-center gap-2 cursor-pointer font-bold text-slate-700 pt-1">
+          <input type="checkbox" id="couponIsActive" checked class="w-4 h-4 rounded text-amber-500 focus:ring-amber-400">
+          <span>Active &amp; Redeemable at Checkout</span>
+        </label>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeCouponModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl">Cancel</button>
+          <button type="submit" id="saveCouponBtn" class="px-5 py-2 bg-cocoa hover:bg-cocoa/90 text-white font-bold rounded-xl shadow-xs">Save Coupon</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= PRODUCT ADD / EDIT MODAL (SRS § 7.4) ================= -->
+  <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl max-w-6xl w-[95vw] max-h-[94vh] flex flex-col overflow-hidden shadow-2xl">
+      <!-- Modal Header -->
+      <div class="flex items-center justify-between px-6 sm:px-8 py-5 border-b border-slate-100 bg-slate-50/70">
         <div>
           <span class="text-[11px] uppercase tracking-wider text-slate-400 font-bold" id="productModalSubtitle">Catalog Management</span>
           <h3 id="productModalTitle" class="font-display text-xl font-bold text-cocoa">Add New Product</h3>
         </div>
-        <button onclick="closeProductModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-500">✕</button>
+        <button onclick="closeProductModal()" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center font-bold text-slate-500">✕</button>
       </div>
 
       <!-- Modal Body (Scrollable) -->
-      <form id="productForm" onsubmit="handleSaveProduct(event)" class="overflow-y-auto p-6 space-y-6 flex-1 text-xs">
+      <form id="productForm" onsubmit="handleSaveProduct(event)" class="overflow-y-auto p-6 sm:p-8 space-y-7 flex-1 text-xs">
         <input type="hidden" id="prodId">
 
         <!-- 1. Basic Details -->
@@ -696,17 +1038,83 @@
           </div>
         </div>
 
+        <!-- 2b. Storefront Elements, Collections & Character Assignment -->
+        <div class="bg-amber-50/70 p-4 rounded-2xl border border-amber-200/80 space-y-3">
+          <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+            <span class="material-symbols-outlined text-amber-600 text-base">dashboard_customize</span> Storefront Elements &amp; Collections
+          </h4>
+          <p class="text-[11px] text-slate-600">Assign which navigation collections, character groups, and size tiers this product appears under on the storefront &amp; <code>/shop</code>.</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200/70 cursor-pointer text-xs font-semibold text-slate-700 hover:border-amber-400">
+              <input type="checkbox" name="prodPlacementSections" value="soft-plush-gifts" class="w-3.5 h-3.5 rounded text-amber-500">
+              <span>Soft Plush &amp; Gifts</span>
+            </label>
+            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200/70 cursor-pointer text-xs font-semibold text-slate-700 hover:border-amber-400">
+              <input type="checkbox" name="prodPlacementSections" value="for-kids" class="w-3.5 h-3.5 rounded text-amber-500">
+              <span>For Kids</span>
+            </label>
+            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200/70 cursor-pointer text-xs font-semibold text-slate-700 hover:border-amber-400">
+              <input type="checkbox" name="prodPlacementSections" value="for-her-him" class="w-3.5 h-3.5 rounded text-amber-500">
+              <span>For Her &amp; Him</span>
+            </label>
+            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200/70 cursor-pointer text-xs font-semibold text-slate-700 hover:border-amber-400">
+              <input type="checkbox" name="prodPlacementSections" value="new-arrivals" class="w-3.5 h-3.5 rounded text-amber-500">
+              <span>New Arrivals</span>
+            </label>
+            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200/70 cursor-pointer text-xs font-semibold text-slate-700 hover:border-amber-400">
+              <input type="checkbox" name="prodPlacementSections" value="sleepies" class="w-3.5 h-3.5 rounded text-amber-500">
+              <span>Baby Sleepies</span>
+            </label>
+            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200/70 cursor-pointer text-xs font-semibold text-slate-700 hover:border-amber-400">
+              <input type="checkbox" name="prodPlacementSections" value="bunny" class="w-3.5 h-3.5 rounded text-amber-500">
+              <span>Bunny Cuddlers</span>
+            </label>
+            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200/70 cursor-pointer text-xs font-semibold text-slate-700 hover:border-amber-400">
+              <input type="checkbox" name="prodPlacementSections" value="bestsellers" class="w-3.5 h-3.5 rounded text-amber-500">
+              <span>Bestsellers</span>
+            </label>
+            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200/70 cursor-pointer text-xs font-semibold text-slate-700 hover:border-amber-400">
+              <input type="checkbox" name="prodPlacementSections" value="giant" class="w-3.5 h-3.5 rounded text-amber-500">
+              <span>Giant Bears</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Fluffoo Original Character</label>
+              <select id="prodCharacterTag" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+                <option value="">None / General</option>
+                <option value="Fluffoo">Fluffoo</option>
+                <option value="Wuzzle">Wuzzle</option>
+                <option value="Wobble">Wobble</option>
+                <option value="Wiggly">Wiggly</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Size Tier (Shop by Size)</label>
+              <select id="prodSizeTier" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+                <option value="">Auto / Unspecified</option>
+                <option value="small">Small Hugger</option>
+                <option value="large">Large Hugger</option>
+                <option value="giant">Giant (50cm+)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
         <!-- 3. Visual Media & Video Provision -->
-        <div class="bg-slate-50/80 p-4 rounded-2xl border border-slate-200 space-y-3">
+        <div class="bg-slate-50/80 p-5 sm:p-6 rounded-2xl border border-slate-200 space-y-4">
           <h4 class="font-bold text-slate-800 text-sm flex items-center justify-between">
             <span class="flex items-center gap-2"><span class="material-symbols-outlined text-purple-600 text-base">photo_library</span> Gallery Media &amp; Product Video</span>
           </h4>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label class="block font-bold text-slate-700 mb-1">Main Featured Image URL</label>
-              <div class="flex gap-2">
-                <input type="text" id="prodFeaturedImage" placeholder="https://... or /uploads/products/..." class="flex-1 bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
-                <label class="px-3 py-2 bg-slate-200 hover:bg-slate-300 rounded-xl font-bold text-slate-700 cursor-pointer flex items-center gap-1 shrink-0">
+              <div class="flex items-center gap-2">
+                <div id="featuredImagePreviewWrap" class="hidden w-11 h-11 rounded-xl overflow-hidden border border-slate-200 bg-white shrink-0 shadow-2xs">
+                  <img id="featuredImagePreview" src="" alt="Featured preview" class="w-full h-full object-cover">
+                </div>
+                <input type="text" id="prodFeaturedImage" placeholder="https://... or /uploads/products/..." class="flex-1 bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none" oninput="updateFeaturedImagePreview(); renderGalleryPreview();">
+                <label class="px-3 py-2.5 bg-slate-200 hover:bg-slate-300 rounded-xl font-bold text-slate-700 cursor-pointer flex items-center gap-1 shrink-0">
                   <span class="material-symbols-outlined text-sm">upload</span> Upload
                   <input type="file" accept="image/*" class="hidden" onchange="uploadMainImage(this)">
                 </label>
@@ -716,16 +1124,44 @@
               <label class="block font-bold text-slate-700 mb-1">Product Video URL (MP4 / WebM / YouTube)</label>
               <div class="flex gap-2">
                 <input type="text" id="prodVideoUrl" placeholder="https://.../video.mp4 or YouTube link" class="flex-1 bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
-                <label class="px-3 py-2 bg-purple-100 hover:bg-purple-200 text-purple-900 rounded-xl font-bold cursor-pointer flex items-center gap-1 shrink-0">
+                <label class="px-3 py-2.5 bg-purple-100 hover:bg-purple-200 text-purple-900 rounded-xl font-bold cursor-pointer flex items-center gap-1 shrink-0">
                   <span class="material-symbols-outlined text-sm">video_file</span> Upload Video
                   <input type="file" accept="video/mp4,video/webm" class="hidden" onchange="uploadMainVideo(this)">
                 </label>
               </div>
             </div>
           </div>
-          <div>
-            <label class="block font-bold text-slate-700 mb-1">Additional Gallery Images (1 URL per line)</label>
-            <textarea id="prodGalleryImages" rows="3" placeholder="https://...&#10;https://..." class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-mono focus:ring-2 focus:ring-amber-500 outline-none"></textarea>
+
+          <div class="space-y-3 pt-1">
+            <div class="flex items-center justify-between gap-2">
+              <label class="block font-bold text-slate-700">Additional Gallery Images <span id="galleryCountBadge" class="ml-1 text-[10px] font-bold text-slate-400">(0 images)</span></label>
+              <button type="button" onclick="toggleGalleryUrls()" id="toggleGalleryUrlsBtn" class="px-2.5 py-1 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg font-bold text-slate-700 text-[11px] flex items-center gap-1">
+                <span class="material-symbols-outlined text-xs">link</span> Edit URLs
+              </button>
+            </div>
+
+            <!-- Multi-file Drag & Drop Dropzone -->
+            <div id="galleryDropzone"
+              onclick="document.getElementById('galleryFilesInput').click()"
+              ondragover="event.preventDefault(); this.classList.add('border-amber-500', 'bg-amber-50/60');"
+              ondragleave="this.classList.remove('border-amber-500', 'bg-amber-50/60');"
+              ondrop="handleGalleryDrop(event)"
+              class="border-2 border-dashed border-slate-300 hover:border-amber-400 bg-white rounded-2xl p-4 text-center cursor-pointer transition-colors">
+              <input type="file" id="galleryFilesInput" accept="image/*" multiple class="hidden" onchange="uploadGalleryImages(this.files); this.value='';">
+              <div class="flex flex-col items-center gap-1">
+                <span class="material-symbols-outlined text-2xl text-amber-600">add_photo_alternate</span>
+                <p class="text-xs font-bold text-slate-700">Click to upload or drag &amp; drop multiple gallery images</p>
+                <p id="galleryUploadStatus" class="text-[11px] text-slate-400">Supports PNG, JPG, WEBP — multiple files at once</p>
+              </div>
+            </div>
+
+            <!-- Visual Gallery Thumbnail Grid -->
+            <div id="galleryImagesPreview" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-5 gap-3"></div>
+
+            <!-- Hidden/Toggleable URLs Textarea -->
+            <div id="prodGalleryImagesWrapper" class="hidden">
+              <textarea id="prodGalleryImages" rows="3" placeholder="https://...&#10;https://..." class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-mono focus:ring-2 focus:ring-amber-500 outline-none" oninput="renderGalleryPreview()"></textarea>
+            </div>
           </div>
         </div>
 
@@ -763,49 +1199,129 @@
         </div>
 
         <!-- 5. Rich Description & Visual Infographics (Provision for Text, Videos, Pictures) -->
-        <div class="bg-slate-50/80 p-4 rounded-2xl border border-slate-200 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
+        <div id="descSectionCard" class="bg-slate-50/80 p-5 sm:p-6 rounded-2xl border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
             <div>
               <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
                 <span class="material-symbols-outlined text-rose-600 text-base">article</span> Full Description, Pictures &amp; Videos Provision
               </h4>
-              <p class="text-[11px] text-slate-500">Add text copy, insert high-res infographics, or embed videos into the customer description.</p>
+              <p class="text-[11px] text-slate-500">Format text visually, paste paragraphs, insert infographics, or embed videos.</p>
             </div>
-            <!-- Quick Insert Toolbar -->
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="insertDescText('heading')" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg font-bold text-slate-700 flex items-center gap-1 shadow-2xs">
-                <span class="material-symbols-outlined text-xs">title</span> Heading
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="toggleDescFullscreen()" id="toggleDescFullscreenBtn" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg font-bold text-slate-700 flex items-center gap-1 shadow-2xs text-xs">
+                <span class="material-symbols-outlined text-xs">open_in_full</span> Expand
               </button>
-              <button type="button" onclick="insertDescText('paragraph')" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg font-bold text-slate-700 flex items-center gap-1 shadow-2xs">
-                <span class="material-symbols-outlined text-xs">format_paragraph</span> Text
+              <button type="button" onclick="toggleDescHtmlMode()" id="toggleHtmlSourceBtn" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg font-bold text-slate-700 flex items-center gap-1 shadow-2xs text-xs">
+                <span class="material-symbols-outlined text-xs">code</span> &lt;/&gt; HTML
               </button>
-              <button type="button" onclick="insertDescImagePrompt()" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 rounded-lg font-bold flex items-center gap-1 shadow-2xs">
-                <span class="material-symbols-outlined text-xs">image</span> Image URL
-              </button>
-              <label class="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 rounded-lg font-bold flex items-center gap-1 shadow-2xs cursor-pointer">
-                <span class="material-symbols-outlined text-xs">add_photo_alternate</span> Upload Picture
-                <input type="file" accept="image/*" class="hidden" onchange="uploadDescMedia(this, 'image')">
-              </label>
-              <button type="button" onclick="insertDescVideoPrompt()" class="px-2.5 py-1.5 bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 rounded-lg font-bold flex items-center gap-1 shadow-2xs">
-                <span class="material-symbols-outlined text-xs">smart_display</span> Embed Video
-              </button>
-              <label class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-900 rounded-lg font-bold flex items-center gap-1 shadow-2xs cursor-pointer">
-                <span class="material-symbols-outlined text-xs">video_call</span> Upload Video
-                <input type="file" accept="video/mp4,video/webm" class="hidden" onchange="uploadDescMedia(this, 'video')">
-              </label>
-              <button type="button" onclick="toggleDescPreview()" id="togglePreviewBtn" class="px-3 py-1.5 bg-cocoa text-white hover:bg-cocoa/90 rounded-lg font-bold flex items-center gap-1 shadow-2xs ml-1">
+              <button type="button" onclick="toggleDescPreview()" id="togglePreviewBtn" class="px-3 py-1.5 bg-cocoa text-white hover:bg-cocoa/90 rounded-lg font-bold flex items-center gap-1 shadow-2xs text-xs">
                 <span class="material-symbols-outlined text-xs">preview</span> Live Preview
               </button>
             </div>
           </div>
 
-          <!-- Description Editor / Preview area -->
-          <div id="descEditorWrapper">
-            <textarea id="prodDescription" rows="10" placeholder="Enter full HTML or text description, including <img> infographics and <video> tags..." class="w-full bg-white border border-slate-200 rounded-xl p-3 text-xs font-mono leading-relaxed focus:ring-2 focus:ring-amber-500 outline-none" oninput="updateLivePreview()"></textarea>
+          <!-- Rich Formatting & Media Toolbar -->
+          <div class="flex flex-wrap items-center gap-2 bg-white p-3 rounded-xl border border-slate-200">
+            <!-- Block Format -->
+            <div class="flex items-center gap-0.5 pr-1.5 border-r border-slate-200">
+              <button type="button" onmousedown="event.preventDefault(); execDescFormat('formatBlock', 'p')" title="Normal Paragraph" class="px-2 py-1 hover:bg-slate-100 rounded text-xs font-bold text-slate-700">Normal</button>
+              <button type="button" onmousedown="event.preventDefault(); execDescFormat('formatBlock', 'h2')" title="Heading 2" class="px-2 py-1 hover:bg-slate-100 rounded text-xs font-bold text-slate-700">H2</button>
+              <button type="button" onmousedown="event.preventDefault(); execDescFormat('formatBlock', 'h3')" title="Heading 3" class="px-2 py-1 hover:bg-slate-100 rounded text-xs font-bold text-slate-700">H3</button>
+            </div>
+
+            <!-- Inline Formatting -->
+            <div class="flex items-center gap-0.5 pr-1.5 border-r border-slate-200">
+              <button type="button" onmousedown="event.preventDefault(); execDescFormat('bold')" title="Bold" class="w-7 h-7 hover:bg-slate-100 rounded flex items-center justify-center font-bold text-slate-700 text-xs">B</button>
+              <button type="button" onmousedown="event.preventDefault(); execDescFormat('italic')" title="Italic" class="w-7 h-7 hover:bg-slate-100 rounded flex items-center justify-center italic font-serif text-slate-700 text-xs">I</button>
+              <button type="button" onmousedown="event.preventDefault(); execDescFormat('underline')" title="Underline" class="w-7 h-7 hover:bg-slate-100 rounded flex items-center justify-center underline text-slate-700 text-xs">U</button>
+            </div>
+
+            <!-- Lists -->
+            <div class="flex items-center gap-0.5 pr-1.5 border-r border-slate-200">
+              <button type="button" onmousedown="event.preventDefault(); execDescFormat('insertUnorderedList')" title="Bullet List" class="w-7 h-7 hover:bg-slate-100 rounded flex items-center justify-center text-slate-700">
+                <span class="material-symbols-outlined text-sm">format_list_bulleted</span>
+              </button>
+              <button type="button" onmousedown="event.preventDefault(); execDescFormat('insertOrderedList')" title="Numbered List" class="w-7 h-7 hover:bg-slate-100 rounded flex items-center justify-center text-slate-700">
+                <span class="material-symbols-outlined text-sm">format_list_numbered</span>
+              </button>
+            </div>
+
+            <!-- Text Alignment -->
+            <div class="flex items-center gap-0.5 pr-1.5 border-r border-slate-200">
+              <button type="button" onmousedown="event.preventDefault(); execDescFormat('justifyLeft')" title="Align Left" class="w-7 h-7 hover:bg-slate-100 rounded flex items-center justify-center text-slate-700">
+                <span class="material-symbols-outlined text-sm">format_align_left</span>
+              </button>
+              <button type="button" onmousedown="event.preventDefault(); execDescFormat('justifyCenter')" title="Align Center" class="w-7 h-7 hover:bg-slate-100 rounded flex items-center justify-center text-slate-700">
+                <span class="material-symbols-outlined text-sm">format_align_center</span>
+              </button>
+              <button type="button" onmousedown="event.preventDefault(); execDescFormat('justifyRight')" title="Align Right" class="w-7 h-7 hover:bg-slate-100 rounded flex items-center justify-center text-slate-700">
+                <span class="material-symbols-outlined text-sm">format_align_right</span>
+              </button>
+            </div>
+
+            <!-- Media Size & Align -->
+            <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">
+              <span class="text-[10px] font-bold text-slate-500 uppercase">Size</span>
+              <select id="descMediaSize" class="text-xs font-bold text-slate-700 bg-transparent outline-none cursor-pointer">
+                <option value="100%">Full (100%)</option>
+                <option value="640px">Large (75% / 640px)</option>
+                <option value="420px">Medium (50% / 420px)</option>
+                <option value="260px">Small (30% / 260px)</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">
+              <span class="text-[10px] font-bold text-slate-500 uppercase">Align</span>
+              <select id="descMediaAlign" class="text-xs font-bold text-slate-700 bg-transparent outline-none cursor-pointer">
+                <option value="center">Center</option>
+                <option value="left">Left</option>
+                <option value="right">Right</option>
+              </select>
+            </div>
+
+            <!-- Media Insert Buttons -->
+            <button type="button" onclick="insertDescImagePrompt()" class="px-2 py-1 bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 rounded-lg font-bold flex items-center gap-1 text-xs">
+              <span class="material-symbols-outlined text-xs">image</span> Image URL
+            </button>
+            <label class="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 rounded-lg font-bold flex items-center gap-1 text-xs cursor-pointer">
+              <span class="material-symbols-outlined text-xs">add_photo_alternate</span> Upload Picture
+              <input type="file" accept="image/*" class="hidden" onchange="uploadDescMedia(this, 'image')">
+            </label>
+            <button type="button" onclick="insertDescVideoPrompt()" class="px-2 py-1 bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 rounded-lg font-bold flex items-center gap-1 text-xs">
+              <span class="material-symbols-outlined text-xs">smart_display</span> Embed Video
+            </button>
+            <label class="px-2 py-1 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-900 rounded-lg font-bold flex items-center gap-1 text-xs cursor-pointer">
+              <span class="material-symbols-outlined text-xs">video_call</span> Upload Video
+              <input type="file" accept="video/mp4,video/webm" class="hidden" onchange="uploadDescMedia(this, 'video')">
+            </label>
           </div>
-          <div id="descPreviewWrapper" class="hidden bg-white border border-slate-200 rounded-xl p-5 max-h-96 overflow-y-auto">
+
+          <!-- Visual WYSIWYG Editor (Default) -->
+          <div id="descVisualWrapper">
+            <div id="prodDescVisualEditor" contenteditable="true" data-placeholder="Write your product description here... Use the toolbar above for headings, bold, lists, images &amp; videos." class="rich-content w-full min-h-[460px] max-h-[65vh] resize-y overflow-y-auto bg-white border border-slate-200 rounded-xl p-5 sm:p-6 text-[15px] text-slate-700 leading-7 focus:ring-2 focus:ring-amber-500 outline-none" oninput="syncVisualToTextarea()"></div>
+          </div>
+
+          <!-- Raw HTML Source Editor (Hidden by default, toggled via </> HTML) -->
+          <div id="descEditorWrapper" class="hidden">
+            <textarea id="prodDescription" rows="18" placeholder="Enter full HTML or text description, including <img> infographics and <video> tags..." class="w-full min-h-[460px] max-h-[65vh] resize-y bg-white border border-slate-200 rounded-xl p-5 sm:p-6 text-sm font-mono leading-relaxed focus:ring-2 focus:ring-amber-500 outline-none" oninput="syncTextareaToVisual()"></textarea>
+          </div>
+
+          <!-- Live Storefront Preview -->
+          <div id="descPreviewWrapper" class="hidden bg-white border border-slate-200 rounded-xl p-5 sm:p-6 min-h-[460px] max-h-[65vh] overflow-y-auto">
             <div class="text-[10px] uppercase font-bold text-slate-400 mb-2 pb-1 border-b border-slate-100">Live Customer Storefront Preview:</div>
-            <div id="descLivePreview" class="prose prose-sm max-w-none text-slate-700 space-y-4"></div>
+            <div id="descLivePreview" class="rich-content max-w-none text-slate-700 text-[15px] leading-7"></div>
+          </div>
+
+          <!-- Inserted Media Resizer Panel -->
+          <div id="descMediaResizerPanel" class="bg-white border border-slate-200 rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm text-amber-600">photo_size_select_large</span> Inserted Media Resizer
+              </span>
+              <span id="descMediaCountBadge" class="text-[10px] font-bold text-slate-400">0 items</span>
+            </div>
+            <div id="descMediaResizerList" class="space-y-2 text-xs text-slate-500">
+              <p class="italic text-[11px]">No images or videos in description yet. Insert media above to resize or align them.</p>
+            </div>
           </div>
         </div>
 
@@ -958,10 +1474,12 @@
       else if (activeTab === 'orders') loadOrders();
       else if (activeTab === 'payments') loadPayments();
       else if (activeTab === 'products') loadProducts();
+      else if (activeTab === 'categories') loadCategoriesAdmin();
       else if (activeTab === 'inventory') loadInventory();
       else if (activeTab === 'logistics') loadLogistics();
       else if (activeTab === 'coupons') loadCoupons();
       else if (activeTab === 'settings') loadSettings();
+      else if (activeTab === 'staff') loadStaff();
     }
 
     // --- Dashboard Loader ---
@@ -1193,9 +1711,17 @@
 
       const form = document.getElementById('productForm');
       form.reset();
+      toggleDescFullscreen(false);
+      document.getElementById('descVisualWrapper').classList.remove('hidden');
+      document.getElementById('descEditorWrapper').classList.add('hidden');
       document.getElementById('descPreviewWrapper').classList.add('hidden');
-      document.getElementById('descEditorWrapper').classList.remove('hidden');
+      document.getElementById('toggleHtmlSourceBtn').innerHTML = '<span class="material-symbols-outlined text-xs">code</span> &lt;/&gt; HTML';
       document.getElementById('togglePreviewBtn').innerHTML = '<span class="material-symbols-outlined text-xs">preview</span> Live Preview';
+
+      document.getElementById('prodGalleryImagesWrapper').classList.add('hidden');
+      document.getElementById('toggleGalleryUrlsBtn').innerHTML = '<span class="material-symbols-outlined text-xs">link</span> Edit URLs';
+      const gStatus = document.getElementById('galleryUploadStatus');
+      if (gStatus) gStatus.textContent = 'Supports PNG, JPG, WEBP — multiple files at once';
 
       if (!id) {
         // Create Mode
@@ -1208,7 +1734,15 @@
         document.getElementById('prodLowThreshold').value = 5;
         document.getElementById('prodSeoTitle').value = '';
         document.getElementById('prodSeoDesc').value = '';
+        document.getElementById('prodDescVisualEditor').innerHTML = '';
+        document.getElementById('prodDescription').value = '';
+        document.querySelectorAll('input[name="prodPlacementSections"]').forEach(cb => { cb.checked = false; });
+        document.getElementById('prodCharacterTag').value = '';
+        document.getElementById('prodSizeTier').value = '';
+        updateFeaturedImagePreview();
+        renderGalleryPreview();
         updateSeoSnippetPreview();
+        syncVisualToTextarea();
         document.getElementById('productModal').classList.remove('hidden');
         return;
       }
@@ -1245,6 +1779,8 @@
         document.getElementById('prodFeaturedImage').value = p.featured_image || '';
         document.getElementById('prodVideoUrl').value = p.video_url || '';
         document.getElementById('prodGalleryImages').value = Array.isArray(p.images) ? p.images.join('\n') : '';
+        updateFeaturedImagePreview();
+        renderGalleryPreview();
 
         // Specifications
         const specs = p.specifications || {};
@@ -1254,9 +1790,21 @@
         document.getElementById('specCare').value = specs['Washing / Care'] || specs.care || '';
         document.getElementById('specAge').value = specs['Age Recommendation'] || specs.age || '';
         document.getElementById('specPackaging').value = specs.Packaging || specs.packaging || '';
+        const placement = specs.placement || {};
+        const assignedSections = Array.isArray(placement.sections) ? placement.sections : [];
+        document.querySelectorAll('input[name="prodPlacementSections"]').forEach(cb => {
+          cb.checked = assignedSections.includes(cb.value);
+        });
+        document.getElementById('prodCharacterTag').value = placement.character || '';
+        document.getElementById('prodSizeTier').value = placement.size_tier || '';
 
         // Description
-        document.getElementById('prodDescription').value = p.full_description || '';
+        const formattedDesc = formatRichDescription(p.full_description || '');
+        const visualEl = document.getElementById('prodDescVisualEditor');
+        visualEl.innerHTML = formattedDesc;
+        lockMediaWrappersInVisualEditor(visualEl);
+        activateDescriptionVideos(visualEl);
+        document.getElementById('prodDescription').value = formattedDesc;
         updateLivePreview();
 
         // SEO Fields
@@ -1272,6 +1820,7 @@
     }
 
     function closeProductModal() {
+      toggleDescFullscreen(false);
       document.getElementById('productModal').classList.add('hidden');
     }
 
@@ -1352,6 +1901,8 @@
         const data = await res.json();
         if (data.success) {
           document.getElementById('prodFeaturedImage').value = data.file_url;
+          updateFeaturedImagePreview();
+          renderGalleryPreview();
           alert('Featured image uploaded successfully!');
         } else {
           alert('Upload failed: ' + (data.error || 'Server error'));
@@ -1385,36 +1936,395 @@
       }
     }
 
+    // Featured Image Preview & Multi-File Gallery Helpers
+    function updateFeaturedImagePreview() {
+      const url = document.getElementById('prodFeaturedImage')?.value.trim() || '';
+      const wrap = document.getElementById('featuredImagePreviewWrap');
+      const img = document.getElementById('featuredImagePreview');
+      if (!wrap || !img) return;
+      if (url) {
+        img.src = url;
+        wrap.classList.remove('hidden');
+      } else {
+        img.removeAttribute('src');
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function getGalleryImageUrls() {
+      const raw = document.getElementById('prodGalleryImages')?.value || '';
+      return raw.split('\n').map(l => l.trim()).filter(Boolean);
+    }
+
+    function setGalleryImageUrls(urls) {
+      const textarea = document.getElementById('prodGalleryImages');
+      if (textarea) textarea.value = urls.join('\n');
+      renderGalleryPreview();
+    }
+
+    function toggleGalleryUrls() {
+      const wrap = document.getElementById('prodGalleryImagesWrapper');
+      const btn = document.getElementById('toggleGalleryUrlsBtn');
+      if (!wrap || !btn) return;
+      if (wrap.classList.contains('hidden')) {
+        wrap.classList.remove('hidden');
+        btn.innerHTML = '<span class="material-symbols-outlined text-xs">visibility_off</span> Hide URLs';
+      } else {
+        wrap.classList.add('hidden');
+        btn.innerHTML = '<span class="material-symbols-outlined text-xs">link</span> Edit URLs';
+      }
+    }
+
+    function handleGalleryDrop(e) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('border-amber-500', 'bg-amber-50/60');
+      if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+        uploadGalleryImages(e.dataTransfer.files);
+      }
+    }
+
+    async function uploadGalleryImages(fileList) {
+      const files = Array.from(fileList || []).filter(f => f.type.startsWith('image/'));
+      if (!files.length) return;
+      const statusEl = document.getElementById('galleryUploadStatus');
+      const urls = getGalleryImageUrls();
+      let uploaded = 0;
+
+      for (let i = 0; i < files.length; i++) {
+        if (statusEl) statusEl.textContent = `Uploading ${i + 1} / ${files.length} images...`;
+        const formData = new FormData();
+        formData.append('file', files[i]);
+        try {
+          const res = await fetch('/api/v1/products/admin/upload-media', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${authToken}` },
+            body: formData
+          });
+          const data = await res.json();
+          if (data.success && data.file_url) {
+            if (!urls.includes(data.file_url)) urls.push(data.file_url);
+            uploaded++;
+          }
+        } catch (err) {
+          console.error('Gallery upload failed:', err);
+        }
+      }
+
+      setGalleryImageUrls(urls);
+      if (statusEl) {
+        statusEl.textContent = uploaded > 0
+          ? `Uploaded ${uploaded} of ${files.length} image${files.length === 1 ? '' : 's'}.`
+          : 'Supports PNG, JPG, WEBP — multiple files at once';
+      }
+    }
+
+    function renderGalleryPreview() {
+      const grid = document.getElementById('galleryImagesPreview');
+      const badge = document.getElementById('galleryCountBadge');
+      if (!grid) return;
+
+      const urls = getGalleryImageUrls();
+      const featuredUrl = document.getElementById('prodFeaturedImage')?.value.trim() || '';
+      if (badge) badge.textContent = `(${urls.length} image${urls.length === 1 ? '' : 's'})`;
+
+      if (!urls.length) {
+        grid.innerHTML = '';
+        return;
+      }
+
+      grid.innerHTML = urls.map((url, idx) => {
+        const isMain = featuredUrl && featuredUrl === url;
+        return `
+          <div class="relative group bg-white border ${isMain ? 'border-amber-400 ring-2 ring-amber-200' : 'border-slate-200'} rounded-xl p-1.5 shadow-2xs flex flex-col gap-1.5">
+            <div class="relative aspect-square rounded-lg overflow-hidden bg-slate-100">
+              <img src="${url}" alt="Gallery ${idx + 1}" class="w-full h-full object-cover">
+              ${isMain ? '<span class="absolute top-1 left-1 px-1.5 py-0.5 bg-amber-500 text-white text-[9px] font-bold rounded">Main</span>' : ''}
+              <button type="button" onclick="removeGalleryImage(${idx})" title="Remove image" class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/65 hover:bg-rose-600 text-white text-xs font-bold flex items-center justify-center">×</button>
+            </div>
+            <div class="flex items-center justify-between gap-1">
+              <button type="button" onclick="setGalleryImageAsMain(${idx})" class="flex-1 px-1.5 py-1 rounded text-[10px] font-bold ${isMain ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-900'} truncate" title="Set as Main Featured Image">
+                ${isMain ? 'Featured' : 'Set Main'}
+              </button>
+              <button type="button" onclick="moveGalleryImage(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Move Left" class="px-1.5 py-1 rounded bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 text-[10px] font-bold">←</button>
+              <button type="button" onclick="moveGalleryImage(${idx}, 1)" ${idx === urls.length - 1 ? 'disabled' : ''} title="Move Right" class="px-1.5 py-1 rounded bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 text-[10px] font-bold">→</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setGalleryImageAsMain(idx) {
+      const urls = getGalleryImageUrls();
+      if (!urls[idx]) return;
+      document.getElementById('prodFeaturedImage').value = urls[idx];
+      updateFeaturedImagePreview();
+      renderGalleryPreview();
+    }
+
+    function moveGalleryImage(idx, dir) {
+      const urls = getGalleryImageUrls();
+      const target = idx + dir;
+      if (target < 0 || target >= urls.length) return;
+      [urls[idx], urls[target]] = [urls[target], urls[idx]];
+      setGalleryImageUrls(urls);
+    }
+
+    function removeGalleryImage(idx) {
+      const urls = getGalleryImageUrls();
+      urls.splice(idx, 1);
+      setGalleryImageUrls(urls);
+    }
+
     // Description Editor Tools
-    function insertDescText(type) {
+    function escapeDescHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function plainTextToParagraphs(text, escape = false) {
+      const normalized = text.replace(/\r\n/g, '\n').trim();
+      if (!normalized) return '';
+      return normalized
+        .split(/\n{2,}/)
+        .map(para => {
+          const content = escape ? escapeDescHtml(para.trim()) : para.trim();
+          return `<p>${content.replace(/\n/g, '<br>')}</p>`;
+        })
+        .join('');
+    }
+
+    function formatRichDescription(html) {
+      if (!html || !html.trim()) return '';
+      const hasBlockTags = /<(p|div|ul|ol|li|h[1-6]|blockquote|table|section|article|br)\b/i.test(html);
+      if (!hasBlockTags) {
+        return plainTextToParagraphs(html, false);
+      }
+      const temp = document.createElement('div');
+      temp.innerHTML = html;
+      const nodes = Array.from(temp.childNodes);
+      let changed = false;
+      nodes.forEach(node => {
+        if (node.nodeType === Node.TEXT_NODE && node.nodeValue && node.nodeValue.trim() && /\n/.test(node.nodeValue)) {
+          const wrapper = document.createElement('div');
+          wrapper.innerHTML = plainTextToParagraphs(node.nodeValue, true);
+          const frag = document.createDocumentFragment();
+          while (wrapper.firstChild) frag.appendChild(wrapper.firstChild);
+          node.parentNode.replaceChild(frag, node);
+          changed = true;
+        }
+      });
+      return changed ? temp.innerHTML : html;
+    }
+
+    function activateDescriptionVideos(container) {
+      if (!container) return;
+      container.querySelectorAll('video').forEach(v => {
+        v.muted = true;
+        v.defaultMuted = true;
+        v.loop = true;
+        v.playsInline = true;
+        v.autoplay = true;
+        v.setAttribute('muted', '');
+        v.setAttribute('loop', '');
+        v.setAttribute('playsinline', '');
+        v.setAttribute('autoplay', '');
+        v.setAttribute('preload', 'auto');
+        if (!v.getAttribute('src')) {
+          const srcEl = v.querySelector('source');
+          if (srcEl && srcEl.getAttribute('src')) {
+            v.src = srcEl.getAttribute('src');
+          }
+        }
+        const tryPlay = () => v.play().catch(() => {});
+        tryPlay();
+        if (v.readyState < 2) {
+          v.addEventListener('canplay', tryPlay, { once: true });
+        }
+      });
+    }
+
+    function lockMediaWrappersInVisualEditor(visual) {
+      if (!visual) return;
+      visual.querySelectorAll('img, video, iframe').forEach(el => {
+        if (el.parentElement && el.parentElement !== visual && el.parentElement.tagName === 'DIV') {
+          const wrap = el.parentElement;
+          wrap.setAttribute('contenteditable', 'false');
+          wrap.classList.add('desc-media-wrap');
+          if (!wrap.querySelector(':scope > [data-editor-ui="1"]')) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.setAttribute('data-editor-ui', '1');
+            btn.title = 'Remove media';
+            btn.className = 'desc-media-remove-btn';
+            btn.textContent = '×';
+            btn.onclick = (e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              removeDescMediaByElement(wrap);
+            };
+            wrap.appendChild(btn);
+          }
+        } else if (el.tagName === 'VIDEO' || el.tagName === 'IFRAME') {
+          el.setAttribute('contenteditable', 'false');
+        }
+      });
+    }
+
+    function removeDescMediaByElement(targetEl) {
+      if (!targetEl) return;
+      targetEl.remove();
+      syncVisualToTextarea();
+    }
+
+    (function initDescVisualMediaControls() {
+      const visual = document.getElementById('prodDescVisualEditor');
+      if (!visual) return;
+      visual.addEventListener('click', (e) => {
+        if (e.target.closest('[data-editor-ui]')) return;
+        visual.querySelectorAll('[data-media-selected]').forEach(el => el.removeAttribute('data-media-selected'));
+        const mediaTarget = e.target.closest('.desc-media-wrap, img, video, iframe');
+        if (mediaTarget && mediaTarget !== visual && visual.contains(mediaTarget)) {
+          mediaTarget.setAttribute('data-media-selected', '1');
+        }
+      });
+      visual.addEventListener('keydown', (e) => {
+        if (e.key === 'Delete' || e.key === 'Backspace') {
+          const selected = visual.querySelector('[data-media-selected="1"]');
+          if (selected) {
+            e.preventDefault();
+            removeDescMediaByElement(selected);
+          }
+        }
+      });
+    })();
+
+    function syncVisualToTextarea() {
+      const visual = document.getElementById('prodDescVisualEditor');
       const textarea = document.getElementById('prodDescription');
+      if (!visual || !textarea) return;
+      const temp = document.createElement('div');
+      temp.innerHTML = visual.innerHTML;
+      temp.querySelectorAll('[data-editor-ui]').forEach(el => el.remove());
+      temp.querySelectorAll('[contenteditable], [data-media-selected]').forEach(el => {
+        el.removeAttribute('contenteditable');
+        el.removeAttribute('data-media-selected');
+      });
+      temp.querySelectorAll('.desc-media-wrap').forEach(el => el.classList.remove('desc-media-wrap'));
+      let html = temp.innerHTML.trim();
+      if (html === '<br>' || html === '<p><br></p>') html = '';
+      textarea.value = html;
+      updateLivePreview();
+    }
+
+    function syncTextareaToVisual() {
+      const visual = document.getElementById('prodDescVisualEditor');
+      const textarea = document.getElementById('prodDescription');
+      if (!visual || !textarea) return;
+      visual.innerHTML = textarea.value;
+      lockMediaWrappersInVisualEditor(visual);
+      activateDescriptionVideos(visual);
+      updateLivePreview();
+    }
+
+    function execDescFormat(command, value = null) {
+      const visual = document.getElementById('prodDescVisualEditor');
+      if (!visual) return;
+      if (document.getElementById('descVisualWrapper').classList.contains('hidden')) {
+        toggleDescHtmlMode(true);
+      }
+      visual.focus();
+      document.execCommand(command, false, value);
+      syncVisualToTextarea();
+    }
+
+    function insertHtmlIntoDescEditor(snippet) {
+      const isHtmlMode = !document.getElementById('descEditorWrapper').classList.contains('hidden');
+      if (isHtmlMode) {
+        const textarea = document.getElementById('prodDescription');
+        insertAtCursor(textarea, snippet);
+        syncTextareaToVisual();
+        return;
+      }
+      const visual = document.getElementById('prodDescVisualEditor');
+      if (document.getElementById('descVisualWrapper').classList.contains('hidden')) {
+        toggleDescHtmlMode(true);
+      }
+      visual.focus();
+      const ok = document.execCommand('insertHTML', false, snippet);
+      if (!ok) {
+        visual.insertAdjacentHTML('beforeend', snippet);
+      }
+      lockMediaWrappersInVisualEditor(visual);
+      activateDescriptionVideos(visual);
+      syncVisualToTextarea();
+    }
+
+    (function initDescVisualPaste() {
+      const visual = document.getElementById('prodDescVisualEditor');
+      if (!visual) return;
+      visual.addEventListener('paste', (e) => {
+        const clipboard = e.clipboardData || window.clipboardData;
+        if (!clipboard) return;
+        const htmlData = clipboard.getData('text/html');
+        const textData = clipboard.getData('text/plain');
+        if (textData && !htmlData) {
+          e.preventDefault();
+          const formatted = plainTextToParagraphs(textData, true);
+          document.execCommand('insertHTML', false, formatted);
+          syncVisualToTextarea();
+        } else {
+          setTimeout(syncVisualToTextarea, 0);
+        }
+      });
+    })();
+
+    function insertDescText(type) {
       let snippet = '';
       if (type === 'heading') {
         const heading = prompt('Enter section heading text:', 'Ultra-Soft Huggable Comfort');
         if (!heading) return;
-        snippet = `\n<h3 class="text-xl font-bold font-display text-cocoa mt-6 mb-3">${heading}</h3>\n`;
+        snippet = `<h3 class="text-xl font-bold font-display text-cocoa mt-6 mb-3">${heading}</h3>`;
       } else if (type === 'paragraph') {
         const text = prompt('Enter text paragraph copy:', 'Crafted with premium high-density plush fabric...');
         if (!text) return;
-        snippet = `\n<p class="text-slate-600 leading-relaxed mb-4">${text}</p>\n`;
+        snippet = `<p class="text-slate-600 leading-relaxed mb-4">${text}</p>`;
       }
-      insertAtCursor(textarea, snippet);
-      updateLivePreview();
+      insertHtmlIntoDescEditor(snippet);
+    }
+
+    function getSelectedDescMediaOptions() {
+      const size = document.getElementById('descMediaSize')?.value || '100%';
+      const align = document.getElementById('descMediaAlign')?.value || 'center';
+      const widthStyle = size === '100%' ? 'width:100%; max-width:100%;' : `width:100%; max-width:${size};`;
+      const alignStyle = align === 'left'
+        ? 'display:block; margin-left:0; margin-right:auto;'
+        : align === 'right'
+          ? 'display:block; margin-left:auto; margin-right:0;'
+          : 'display:block; margin-left:auto; margin-right:auto;';
+      const wrapperAlignClass = align === 'left' ? 'text-left' : align === 'right' ? 'text-right' : 'text-center';
+      return { size, align, style: `${widthStyle} ${alignStyle}`, wrapperAlignClass };
     }
 
     function insertDescImagePrompt() {
-      const textarea = document.getElementById('prodDescription');
       const url = prompt('Enter image URL for visual infographic:');
       if (!url) return;
       const alt = prompt('Enter image caption or alt text:', 'Product Visual Infographic') || 'Product Infographic';
-      const snippet = `\n<div class="my-6 text-center"><img src="${url}" alt="${alt}" class="w-full rounded-3xl shadow-sm mx-auto object-cover"></div>\n`;
-      insertAtCursor(textarea, snippet);
-      updateLivePreview();
+      const { style, wrapperAlignClass } = getSelectedDescMediaOptions();
+      const snippet = `<div class="my-6 ${wrapperAlignClass}"><img src="${url}" alt="${alt}" style="${style}" class="rounded-3xl shadow-sm object-cover"></div><p><br></p>`;
+      insertHtmlIntoDescEditor(snippet);
+    }
+
+    function buildDescVideoSnippet(url) {
+      const { style, wrapperAlignClass } = getSelectedDescMediaOptions();
+      const isWebm = /\.webm(\?|#|$)/i.test(url);
+      const mimeType = isWebm ? 'video/webm' : 'video/mp4';
+      return `<div class="my-6 ${wrapperAlignClass}"><video src="${url}" controls autoplay muted loop playsinline preload="metadata" style="${style}" class="h-auto rounded-3xl overflow-hidden shadow-sm"><source src="${url}" type="${mimeType}"></video></div><p><br></p>`;
     }
 
     function insertDescVideoPrompt() {
-      const textarea = document.getElementById('prodDescription');
-      const url = prompt('Enter Video URL (MP4 direct link or YouTube embed URL):');
+      const url = prompt('Enter Video URL (MP4/WebM direct link or YouTube embed URL):');
       if (!url) return;
 
       let snippet = '';
@@ -1425,12 +2335,12 @@
         } else if (url.includes('youtu.be/')) {
           embedUrl = url.replace('youtu.be/', 'www.youtube.com/embed/');
         }
-        snippet = `\n<div class="my-6 aspect-video rounded-3xl overflow-hidden shadow-sm"><iframe src="${embedUrl}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>\n`;
+        const { style, wrapperAlignClass } = getSelectedDescMediaOptions();
+        snippet = `<div class="my-6 aspect-video rounded-3xl overflow-hidden shadow-sm ${wrapperAlignClass}" style="${style}"><iframe src="${embedUrl}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div><p><br></p>`;
       } else {
-        snippet = `\n<div class="my-6 rounded-3xl overflow-hidden shadow-sm"><video controls autoplay muted loop playsinline class="w-full h-auto rounded-3xl"><source src="${url}" type="video/mp4"></video></div>\n`;
+        snippet = buildDescVideoSnippet(url);
       }
-      insertAtCursor(textarea, snippet);
-      updateLivePreview();
+      insertHtmlIntoDescEditor(snippet);
     }
 
     async function uploadDescMedia(inputEl, type) {
@@ -1447,15 +2357,14 @@
         });
         const data = await res.json();
         if (data.success) {
-          const textarea = document.getElementById('prodDescription');
           let snippet = '';
           if (type === 'video' || data.is_video) {
-            snippet = `\n<div class="my-6 rounded-3xl overflow-hidden shadow-sm"><video controls autoplay muted loop playsinline class="w-full h-auto rounded-3xl"><source src="${data.file_url}" type="video/mp4"></video></div>\n`;
+            snippet = buildDescVideoSnippet(data.file_url);
           } else {
-            snippet = `\n<div class="my-6 text-center"><img src="${data.file_url}" alt="Product Visual Infographic" class="w-full rounded-3xl shadow-sm mx-auto object-cover"></div>\n`;
+            const { style, wrapperAlignClass } = getSelectedDescMediaOptions();
+            snippet = `<div class="my-6 ${wrapperAlignClass}"><img src="${data.file_url}" alt="Product Visual Infographic" style="${style}" class="rounded-3xl shadow-sm object-cover"></div><p><br></p>`;
           }
-          insertAtCursor(textarea, snippet);
-          updateLivePreview();
+          insertHtmlIntoDescEditor(snippet);
           alert(`${type === 'video' ? 'Video' : 'Picture'} uploaded and inserted into description!`);
         } else {
           alert('Upload failed: ' + (data.error || 'Server error'));
@@ -1478,30 +2387,371 @@
       }
     }
 
+    function toggleDescFullscreen(forceState = null) {
+      const card = document.getElementById('descSectionCard');
+      const btn = document.getElementById('toggleDescFullscreenBtn');
+      if (!card || !btn) return;
+      const isCurrentlyFull = card.classList.contains('fixed');
+      const nextFull = forceState !== null ? forceState : !isCurrentlyFull;
+      if (nextFull) {
+        card.classList.add('fixed', 'inset-4', 'z-[60]', 'overflow-y-auto', 'shadow-2xl', 'border-2', 'border-amber-300', 'bg-slate-50');
+        card.classList.remove('bg-slate-50/80');
+        btn.innerHTML = '<span class="material-symbols-outlined text-xs">close_fullscreen</span> Collapse';
+      } else {
+        card.classList.remove('fixed', 'inset-4', 'z-[60]', 'overflow-y-auto', 'shadow-2xl', 'border-2', 'border-amber-300', 'bg-slate-50');
+        card.classList.add('bg-slate-50/80');
+        btn.innerHTML = '<span class="material-symbols-outlined text-xs">open_in_full</span> Expand';
+      }
+    }
+
+    function toggleDescHtmlMode(forceVisual = false) {
+      const visual = document.getElementById('descVisualWrapper');
+      const editor = document.getElementById('descEditorWrapper');
+      const preview = document.getElementById('descPreviewWrapper');
+      const htmlBtn = document.getElementById('toggleHtmlSourceBtn');
+      const previewBtn = document.getElementById('togglePreviewBtn');
+
+      preview.classList.add('hidden');
+      previewBtn.innerHTML = '<span class="material-symbols-outlined text-xs">preview</span> Live Preview';
+
+      if (forceVisual || editor.classList.contains('hidden') === false) {
+        syncTextareaToVisual();
+        editor.classList.add('hidden');
+        visual.classList.remove('hidden');
+        htmlBtn.innerHTML = '<span class="material-symbols-outlined text-xs">code</span> &lt;/&gt; HTML';
+      } else {
+        syncVisualToTextarea();
+        visual.classList.add('hidden');
+        editor.classList.remove('hidden');
+        htmlBtn.innerHTML = '<span class="material-symbols-outlined text-xs">wysiwyg</span> Visual Editor';
+      }
+    }
+
     function toggleDescPreview() {
+      const visual = document.getElementById('descVisualWrapper');
       const editor = document.getElementById('descEditorWrapper');
       const preview = document.getElementById('descPreviewWrapper');
       const btn = document.getElementById('togglePreviewBtn');
+      const htmlBtn = document.getElementById('toggleHtmlSourceBtn');
       if (preview.classList.contains('hidden')) {
+        if (!visual.classList.contains('hidden')) syncVisualToTextarea();
         preview.classList.remove('hidden');
+        visual.classList.add('hidden');
         editor.classList.add('hidden');
-        btn.innerHTML = '<span class="material-symbols-outlined text-xs">edit_note</span> Edit HTML';
+        btn.innerHTML = '<span class="material-symbols-outlined text-xs">edit_note</span> Back to Editor';
         updateLivePreview();
       } else {
         preview.classList.add('hidden');
-        editor.classList.remove('hidden');
+        visual.classList.remove('hidden');
+        editor.classList.add('hidden');
+        htmlBtn.innerHTML = '<span class="material-symbols-outlined text-xs">code</span> &lt;/&gt; HTML';
         btn.innerHTML = '<span class="material-symbols-outlined text-xs">preview</span> Live Preview';
       }
     }
 
     function updateLivePreview() {
       const val = document.getElementById('prodDescription').value;
-      document.getElementById('descLivePreview').innerHTML = val || '<p class="text-slate-400 italic">No description copy or visual infographics entered yet.</p>';
+      const previewEl = document.getElementById('descLivePreview');
+      previewEl.innerHTML = val || '<p class="text-slate-400 italic">No description copy or visual infographics entered yet.</p>';
+      activateDescriptionVideos(previewEl);
+      renderDescMediaResizer();
+    }
+
+    function renderDescMediaResizer() {
+      const listEl = document.getElementById('descMediaResizerList');
+      const countBadge = document.getElementById('descMediaCountBadge');
+      if (!listEl || !countBadge) return;
+
+      const html = document.getElementById('prodDescription').value || '';
+      const temp = document.createElement('div');
+      temp.innerHTML = html;
+      const mediaEls = Array.from(temp.querySelectorAll('img, video, iframe'));
+
+      countBadge.textContent = `${mediaEls.length} item${mediaEls.length === 1 ? '' : 's'}`;
+      if (!mediaEls.length) {
+        listEl.innerHTML = '<p class="italic text-[11px] text-slate-400">No images or videos in description yet. Insert media above to resize or align them.</p>';
+        return;
+      }
+
+      listEl.innerHTML = mediaEls.map((el, idx) => {
+        const tag = el.tagName.toLowerCase();
+        const isIframeWrapper = tag === 'iframe' && el.parentElement && el.parentElement.classList.contains('aspect-video');
+        const targetEl = isIframeWrapper ? el.parentElement : el;
+        const rawSrc = el.getAttribute('src') || el.querySelector('source')?.getAttribute('src') || '(embedded media)';
+        const shortSrc = rawSrc.length > 48 ? '...' + rawSrc.slice(-45) : rawSrc;
+        const curWidth = targetEl.style.maxWidth && targetEl.style.maxWidth !== '100%'
+          ? targetEl.style.maxWidth
+          : (targetEl.style.width || (targetEl.classList.contains('w-full') ? '100%' : 'auto'));
+
+        let curAlign = 'center';
+        if (targetEl.style.marginLeft === '0px' || targetEl.style.marginLeft === '0') curAlign = 'left';
+        else if (targetEl.style.marginRight === '0px' || targetEl.style.marginRight === '0') curAlign = 'right';
+
+        const badgeColor = tag === 'img'
+          ? 'bg-amber-100 text-amber-800'
+          : tag === 'video'
+            ? 'bg-rose-100 text-rose-800'
+            : 'bg-purple-100 text-purple-800';
+        const label = tag === 'img' ? 'IMG' : tag === 'video' ? 'VIDEO' : 'EMBED';
+
+        const sizeBtns = ['25%', '50%', '75%', '100%'].map(sz => {
+          const active = curWidth === sz ? 'bg-cocoa text-white border-cocoa' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200';
+          return `<button type="button" onclick="updateDescMediaStyle(${idx}, '${sz}', null)" class="px-2 py-1 rounded border text-[11px] font-bold ${active}">${sz}</button>`;
+        }).join('');
+
+        const alignBtns = ['left', 'center', 'right'].map(al => {
+          const active = curAlign === al ? 'bg-amber-500 text-white border-amber-500' : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200';
+          const title = al.charAt(0).toUpperCase() + al.slice(1);
+          return `<button type="button" onclick="updateDescMediaStyle(${idx}, null, '${al}')" class="px-2 py-1 rounded border text-[11px] font-bold ${active}">${title}</button>`;
+        }).join('');
+
+        const replaceFileControl = tag === 'img'
+          ? `<label class="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 rounded text-[11px] font-bold cursor-pointer">Replace File<input type="file" accept="image/*" class="hidden" onchange="replaceDescMediaFile(${idx}, this, 'image')"></label>`
+          : tag === 'video'
+            ? `<label class="px-2 py-1 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-900 rounded text-[11px] font-bold cursor-pointer">Replace File<input type="file" accept="video/mp4,video/webm,video/quicktime" class="hidden" onchange="replaceDescMediaFile(${idx}, this, 'video')"></label>`
+            : '';
+
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 bg-slate-50 rounded-xl border border-slate-200">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${badgeColor}">${label}</span>
+              <span class="font-mono text-[11px] text-slate-700 truncate max-w-[200px]" title="${rawSrc}">${shortSrc}</span>
+              <span class="text-[10px] text-slate-400 font-semibold">(${curWidth}, ${curAlign})</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <div class="flex items-center gap-1">${sizeBtns}</div>
+              <div class="flex items-center gap-1">
+                <input type="text" id="customMediaWidth_${idx}" value="${curWidth === 'auto' ? '' : curWidth}" placeholder="px or %" class="w-20 px-2 py-1 text-[11px] bg-white border border-slate-200 rounded font-mono" onkeydown="if(event.key==='Enter'){event.preventDefault(); applyCustomDescMediaWidth(${idx});}">
+                <button type="button" onclick="applyCustomDescMediaWidth(${idx})" class="px-2 py-1 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded text-[11px] font-bold">Set</button>
+              </div>
+              <div class="flex items-center gap-1">${alignBtns}</div>
+              <div class="flex items-center gap-1 pl-1 border-l border-slate-200">
+                ${replaceFileControl}
+                <button type="button" onclick="changeDescMediaUrl(${idx})" class="px-2 py-1 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded text-[11px] font-bold">Change URL</button>
+                <button type="button" onclick="removeDescMediaItem(${idx})" class="px-2 py-1 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 rounded text-[11px] font-bold">Delete</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function applyCustomDescMediaWidth(index) {
+      const input = document.getElementById(`customMediaWidth_${index}`);
+      if (!input) return;
+      let val = input.value.trim();
+      if (!val) return;
+      if (/^\d+$/.test(val)) val += 'px';
+      if (!/^\d+(\.\d+)?(px|%)$/i.test(val)) {
+        alert('Please enter a valid width in px or % (e.g. 420px or 60%).');
+        return;
+      }
+      updateDescMediaStyle(index, val.toLowerCase(), null);
+    }
+
+    function applyMediaStyleToElement(el, sizeVal, alignVal) {
+      if (!el) return;
+      const isIframeWrapper = el.tagName === 'IFRAME' && el.parentElement && el.parentElement.classList.contains('aspect-video');
+      const target = isIframeWrapper ? el.parentElement : el;
+
+      if (sizeVal) {
+        target.classList.remove('w-full');
+        if (sizeVal.endsWith('px')) {
+          target.style.width = '100%';
+          target.style.maxWidth = sizeVal;
+        } else if (sizeVal === '100%') {
+          target.style.width = '100%';
+          target.style.maxWidth = '100%';
+        } else {
+          target.style.width = sizeVal;
+          target.style.maxWidth = '100%';
+        }
+      }
+
+      if (alignVal) {
+        target.classList.remove('mx-auto', 'ml-auto', 'mr-auto');
+        target.style.display = 'block';
+        if (alignVal === 'left') {
+          target.style.marginLeft = '0';
+          target.style.marginRight = 'auto';
+        } else if (alignVal === 'right') {
+          target.style.marginLeft = 'auto';
+          target.style.marginRight = '0';
+        } else {
+          target.style.marginLeft = 'auto';
+          target.style.marginRight = 'auto';
+        }
+
+        if (!isIframeWrapper && target.parentElement && target.parentElement.tagName === 'DIV') {
+          target.parentElement.classList.remove('text-left', 'text-center', 'text-right');
+          target.parentElement.classList.add(
+            alignVal === 'left' ? 'text-left' : alignVal === 'right' ? 'text-right' : 'text-center'
+          );
+        }
+      }
+    }
+
+    function updateDescMediaStyle(index, sizeVal, alignVal) {
+      const visual = document.getElementById('prodDescVisualEditor');
+      const textarea = document.getElementById('prodDescription');
+      const isVisualActive = visual && !document.getElementById('descVisualWrapper').classList.contains('hidden');
+
+      if (isVisualActive) {
+        const visualMediaEls = visual.querySelectorAll('img, video, iframe');
+        const visualEl = visualMediaEls[index];
+        if (visualEl) {
+          applyMediaStyleToElement(visualEl, sizeVal, alignVal);
+          activateDescriptionVideos(visual);
+          syncVisualToTextarea();
+          return;
+        }
+      }
+
+      const temp = document.createElement('div');
+      temp.innerHTML = textarea.value;
+      const mediaEls = temp.querySelectorAll('img, video, iframe');
+      const el = mediaEls[index];
+      if (!el) return;
+
+      applyMediaStyleToElement(el, sizeVal, alignVal);
+      textarea.value = temp.innerHTML;
+      if (visual) {
+        visual.innerHTML = textarea.value;
+        lockMediaWrappersInVisualEditor(visual);
+        activateDescriptionVideos(visual);
+      }
+      updateLivePreview();
+    }
+
+    function removeDescMediaItem(index) {
+      const visual = document.getElementById('prodDescVisualEditor');
+      const textarea = document.getElementById('prodDescription');
+      const isVisualActive = visual && !document.getElementById('descVisualWrapper').classList.contains('hidden');
+
+      const removeTarget = (root, el) => {
+        if (!el) return;
+        const parent = el.parentElement;
+        if (parent && parent !== root && parent.tagName === 'DIV') {
+          parent.remove();
+        } else {
+          el.remove();
+        }
+      };
+
+      if (isVisualActive) {
+        const el = visual.querySelectorAll('img, video, iframe')[index];
+        if (el) {
+          removeTarget(visual, el);
+          syncVisualToTextarea();
+          return;
+        }
+      }
+
+      const temp = document.createElement('div');
+      temp.innerHTML = textarea.value;
+      const el = temp.querySelectorAll('img, video, iframe')[index];
+      if (!el) return;
+      removeTarget(temp, el);
+      textarea.value = temp.innerHTML;
+      if (visual) {
+        visual.innerHTML = textarea.value;
+        lockMediaWrappersInVisualEditor(visual);
+        activateDescriptionVideos(visual);
+      }
+      updateLivePreview();
+    }
+
+    function swapDescMediaSrc(index, newUrl) {
+      if (!newUrl) return;
+      const applySrc = (el, container) => {
+        if (!el) return;
+        const tag = el.tagName.toLowerCase();
+        if (tag === 'iframe') {
+          let embedUrl = newUrl;
+          if (newUrl.includes('watch?v=')) embedUrl = newUrl.replace('watch?v=', 'embed/');
+          else if (newUrl.includes('youtu.be/')) embedUrl = newUrl.replace('youtu.be/', 'www.youtube.com/embed/');
+          el.setAttribute('src', embedUrl);
+        } else if (tag === 'video') {
+          el.setAttribute('src', newUrl);
+          el.src = newUrl;
+          const srcEl = el.querySelector('source');
+          if (srcEl) {
+            srcEl.setAttribute('src', newUrl);
+            srcEl.setAttribute('type', /\.webm(\?|#|$)/i.test(newUrl) ? 'video/webm' : 'video/mp4');
+          }
+          el.load();
+          if (container) activateDescriptionVideos(container);
+        } else {
+          el.setAttribute('src', newUrl);
+        }
+      };
+
+      const visual = document.getElementById('prodDescVisualEditor');
+      const textarea = document.getElementById('prodDescription');
+      const isVisualActive = visual && !document.getElementById('descVisualWrapper').classList.contains('hidden');
+
+      if (isVisualActive) {
+        const el = visual.querySelectorAll('img, video, iframe')[index];
+        if (el) {
+          applySrc(el, visual);
+          syncVisualToTextarea();
+          return;
+        }
+      }
+
+      const temp = document.createElement('div');
+      temp.innerHTML = textarea.value;
+      const el = temp.querySelectorAll('img, video, iframe')[index];
+      if (!el) return;
+      applySrc(el, null);
+      textarea.value = temp.innerHTML;
+      if (visual) {
+        visual.innerHTML = textarea.value;
+        lockMediaWrappersInVisualEditor(visual);
+        activateDescriptionVideos(visual);
+      }
+      updateLivePreview();
+    }
+
+    function changeDescMediaUrl(index) {
+      const textarea = document.getElementById('prodDescription');
+      const temp = document.createElement('div');
+      temp.innerHTML = textarea.value;
+      const el = temp.querySelectorAll('img, video, iframe')[index];
+      const currentSrc = el ? (el.getAttribute('src') || el.querySelector('source')?.getAttribute('src') || '') : '';
+      const newUrl = prompt('Enter new media URL:', currentSrc);
+      if (!newUrl || !newUrl.trim()) return;
+      swapDescMediaSrc(index, newUrl.trim());
+    }
+
+    async function replaceDescMediaFile(index, inputEl, mediaType) {
+      if (!inputEl.files || !inputEl.files[0]) return;
+      const formData = new FormData();
+      formData.append('file', inputEl.files[0]);
+      try {
+        const res = await fetch('/api/v1/products/admin/upload-media', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${authToken}` },
+          body: formData
+        });
+        const data = await res.json();
+        if (data.success && data.file_url) {
+          swapDescMediaSrc(index, data.file_url);
+        } else {
+          alert('Replace upload failed: ' + (data.error || 'Server error'));
+        }
+      } catch (err) {
+        alert('Replace upload request failed.');
+      }
+      inputEl.value = '';
     }
 
     // Save Product (Create or Update)
     async function handleSaveProduct(e) {
       e.preventDefault();
+      if (!document.getElementById('descVisualWrapper').classList.contains('hidden')) {
+        syncVisualToTextarea();
+      }
       const id = document.getElementById('prodId').value;
       const name = document.getElementById('prodName').value.trim();
       const slug = document.getElementById('prodSlug').value.trim();
@@ -1531,14 +2781,22 @@
         images.unshift(featured_image);
       }
 
-      // Parse specifications
+      // Parse specifications + storefront placement
+      const placementSections = Array.from(document.querySelectorAll('input[name="prodPlacementSections"]:checked')).map(cb => cb.value);
+      const placementCharacter = document.getElementById('prodCharacterTag').value.trim();
+      const placementSizeTier = document.getElementById('prodSizeTier').value.trim();
       const specifications = {
         Material: document.getElementById('specMaterial').value.trim(),
         Filling: document.getElementById('specFilling').value.trim(),
         'Sizes Available': document.getElementById('specSizes').value.trim(),
         'Washing / Care': document.getElementById('specCare').value.trim(),
         'Age Recommendation': document.getElementById('specAge').value.trim(),
-        Packaging: document.getElementById('specPackaging').value.trim()
+        Packaging: document.getElementById('specPackaging').value.trim(),
+        placement: {
+          sections: placementSections,
+          character: placementCharacter,
+          size_tier: placementSizeTier
+        }
       };
 
       const payload = {
@@ -1717,7 +2975,9 @@
       }
     }
 
-    // --- Coupons Loader ---
+    // --- Coupons Loader & CRUD ---
+    window._adminCouponsCache = [];
+
     async function loadCoupons() {
       try {
         const res = await fetch('/api/v1/coupons/admin', {
@@ -1726,17 +2986,557 @@
         const data = await res.json();
         if (!data.success) return;
 
-        document.getElementById('couponsTable').innerHTML = data.coupons.map(c => `
-          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-            <div>
-              <span class="font-mono font-bold text-amber-700 text-sm block">${c.code}</span>
-              <span class="text-slate-500">${c.discount_type === 'percentage' ? c.discount_value + '% Off' : 'Rs. ' + c.discount_value + ' Off'} • Min Order: Rs. ${c.min_order_value || 0}</span>
+        window._adminCouponsCache = data.coupons || [];
+        const container = document.getElementById('couponsTable');
+        if (!window._adminCouponsCache.length) {
+          container.innerHTML = '<div class="p-6 text-center text-xs text-slate-400 italic bg-slate-50 rounded-xl border border-slate-200">No coupons created yet. Click "+ Create Coupon" to add one.</div>';
+          return;
+        }
+
+        container.innerHTML = window._adminCouponsCache.map(c => {
+          const isActive = !!c.is_active;
+          const discountLabel = c.discount_type === 'percentage'
+            ? `${c.discount_value}% Off${c.max_discount ? ` (Max Rs. ${Number(c.max_discount).toLocaleString()})` : ''}`
+            : `Rs. ${Number(c.discount_value).toLocaleString()} Off`;
+          const usageLabel = c.usage_limit
+            ? `Used: ${c.times_used || 0} / ${c.usage_limit}`
+            : `Used: ${c.times_used || 0} times`;
+          const expiryLabel = c.expiry_date
+            ? ` • Expires: ${String(c.expiry_date).slice(0, 10)}`
+            : '';
+          const safeCode = String(c.code || '').replace(/'/g, "\\'");
+
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+              <div class="space-y-0.5">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-bold text-amber-700 text-sm">${c.code}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+                    ${isActive ? 'Active' : 'Paused'}
+                  </span>
+                </div>
+                <div class="text-slate-600 font-medium">
+                  ${discountLabel} • Min Order: Rs. ${Number(c.min_order_value || 0).toLocaleString()}${expiryLabel}
+                </div>
+                <div class="text-[11px] text-slate-400 font-semibold">${usageLabel}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="toggleCouponStatus(${c.id})" class="px-2.5 py-1.5 rounded-lg font-bold border transition-colors ${isActive ? 'bg-amber-50 hover:bg-amber-100 border-amber-200 text-amber-800' : 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800'}">
+                  ${isActive ? 'Pause' : 'Activate'}
+                </button>
+                <button type="button" onclick="openCouponModal(window._adminCouponsCache.find(x => x.id === ${c.id}))" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-lg font-bold transition-colors">
+                  Edit
+                </button>
+                <button type="button" onclick="deleteCoupon(${c.id}, '${safeCode}')" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 rounded-lg font-bold flex items-center gap-1 transition-colors" title="Delete Coupon">
+                  <span class="material-symbols-outlined text-xs">delete</span> Delete
+                </button>
+              </div>
             </div>
-            <span class="text-slate-400 font-bold">Used: ${c.times_used} times</span>
-          </div>
-        `).join('');
+          `;
+        }).join('');
       } catch (e) {
         console.error(e);
+      }
+    }
+
+    function openCouponModal(coupon = null) {
+      const form = document.getElementById('couponForm');
+      if (form) form.reset();
+
+      if (coupon) {
+        document.getElementById('couponId').value = coupon.id;
+        document.getElementById('couponModalTitle').textContent = `Edit Coupon: ${coupon.code}`;
+        document.getElementById('couponCode').value = coupon.code || '';
+        document.getElementById('couponDiscountType').value = coupon.discount_type || 'percentage';
+        document.getElementById('couponDiscountValue').value = coupon.discount_value ?? '';
+        document.getElementById('couponMinOrder').value = coupon.min_order_value ?? 0;
+        document.getElementById('couponMaxDiscount').value = coupon.max_discount ?? '';
+        document.getElementById('couponUsageLimit').value = coupon.usage_limit ?? '';
+        document.getElementById('couponExpiryDate').value = coupon.expiry_date ? String(coupon.expiry_date).slice(0, 10) : '';
+        document.getElementById('couponIsActive').checked = !!coupon.is_active;
+      } else {
+        document.getElementById('couponId').value = '';
+        document.getElementById('couponModalTitle').textContent = 'Create Coupon';
+        document.getElementById('couponDiscountType').value = 'percentage';
+        document.getElementById('couponMinOrder').value = 0;
+        document.getElementById('couponIsActive').checked = true;
+      }
+
+      document.getElementById('couponModal').classList.remove('hidden');
+    }
+
+    function closeCouponModal() {
+      document.getElementById('couponModal').classList.add('hidden');
+    }
+
+    async function handleSaveCoupon(e) {
+      e.preventDefault();
+      const id = document.getElementById('couponId').value;
+      const code = document.getElementById('couponCode').value.trim().toUpperCase();
+      const discount_type = document.getElementById('couponDiscountType').value;
+      const discount_value = Number(document.getElementById('couponDiscountValue').value);
+      const min_order_value = Number(document.getElementById('couponMinOrder').value || 0);
+      const maxDiscountRaw = document.getElementById('couponMaxDiscount').value;
+      const max_discount = maxDiscountRaw !== '' ? Number(maxDiscountRaw) : null;
+      const usageLimitRaw = document.getElementById('couponUsageLimit').value;
+      const usage_limit = usageLimitRaw !== '' ? Number(usageLimitRaw) : null;
+      const expiry_date = document.getElementById('couponExpiryDate').value || null;
+      const is_active = document.getElementById('couponIsActive').checked ? 1 : 0;
+
+      const btn = document.getElementById('saveCouponBtn');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      try {
+        const url = id ? `/api/v1/coupons/admin/${id}` : '/api/v1/coupons/admin';
+        const method = id ? 'PUT' : 'POST';
+        const res = await fetch(url, {
+          method,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`
+          },
+          body: JSON.stringify({
+            code,
+            discount_type,
+            discount_value,
+            min_order_value,
+            max_discount,
+            usage_limit,
+            expiry_date,
+            is_active
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          closeCouponModal();
+          await loadCoupons();
+        } else {
+          alert('Failed to save coupon: ' + (data.error || 'Unknown error'));
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Server error while saving coupon.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    async function toggleCouponStatus(id) {
+      try {
+        const res = await fetch(`/api/v1/coupons/admin/${id}/toggle`, {
+          method: 'PATCH',
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        const data = await res.json();
+        if (data.success) {
+          await loadCoupons();
+        } else {
+          alert('Failed to update coupon status: ' + (data.error || 'Unknown error'));
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Server error while toggling coupon.');
+      }
+    }
+
+    async function deleteCoupon(id, code) {
+      if (!confirm(`Delete coupon "${code}"? This cannot be undone.`)) return;
+      try {
+        const res = await fetch(`/api/v1/coupons/admin/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        const data = await res.json();
+        if (data.success) {
+          await loadCoupons();
+        } else {
+          alert('Failed to delete coupon: ' + (data.error || 'Unknown error'));
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Server error while deleting coupon.');
+      }
+    }
+
+    // --- Staff / Admin Users Loader & CRUD ---
+    window._adminStaffCache = [];
+
+    async function loadStaff() {
+      const container = document.getElementById('staffTable');
+      const addBtn = document.getElementById('addStaffBtn');
+      if (!container) return;
+
+      try {
+        const res = await fetch('/api/v1/auth/staff', {
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        const data = await res.json();
+        if (res.status === 403 || !data.success) {
+          if (addBtn) addBtn.classList.add('hidden');
+          container.innerHTML = `<div class="p-6 text-center text-xs text-amber-800 bg-amber-50 rounded-xl border border-amber-200 font-semibold">${data.error || 'Super Admin access is required to manage admin users.'}</div>`;
+          return;
+        }
+
+        if (addBtn) addBtn.classList.remove('hidden');
+        window._adminStaffCache = data.staff || [];
+        if (!window._adminStaffCache.length) {
+          container.innerHTML = '<div class="p-6 text-center text-xs text-slate-400 italic bg-slate-50 rounded-xl border border-slate-200">No staff users found.</div>';
+          return;
+        }
+
+        const roleLabels = {
+          super_admin: 'Super Admin',
+          order_manager: 'Order Manager',
+          product_manager: 'Product Manager',
+          payment_manager: 'Payment Manager'
+        };
+        const roleColors = {
+          super_admin: 'bg-purple-100 text-purple-800',
+          order_manager: 'bg-blue-100 text-blue-800',
+          product_manager: 'bg-amber-100 text-amber-800',
+          payment_manager: 'bg-teal-100 text-teal-800'
+        };
+
+        container.innerHTML = window._adminStaffCache.map(u => {
+          const isSelf = currentStaff && Number(currentStaff.id) === Number(u.id);
+          const isActive = !!u.is_active;
+          const safeName = String(u.name || '').replace(/'/g, "\\'");
+          const roleLabel = roleLabels[u.role] || u.role;
+          const roleCls = roleColors[u.role] || 'bg-slate-100 text-slate-700';
+
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+              <div class="space-y-0.5">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-slate-800 text-sm">${u.name}</span>
+                  ${isSelf ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900">(You)</span>' : ''}
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${roleCls}">${roleLabel}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                    ${isActive ? 'Active' : 'Disabled'}
+                  </span>
+                </div>
+                <div class="text-slate-500 font-mono text-[11px]">${u.email}</div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openStaffModal(window._adminStaffCache.find(x => x.id === ${u.id}))" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-lg font-bold transition-colors">
+                  Edit
+                </button>
+                <button type="button" onclick="toggleStaffStatus(${u.id})" ${isSelf ? 'disabled title="Cannot disable your own account"' : ''} class="px-2.5 py-1.5 rounded-lg font-bold border transition-colors disabled:opacity-40 disabled:cursor-not-allowed ${isActive ? 'bg-amber-50 hover:bg-amber-100 border-amber-200 text-amber-800' : 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-800'}">
+                  ${isActive ? 'Disable' : 'Enable'}
+                </button>
+                <button type="button" onclick="deleteStaff(${u.id}, '${safeName}')" ${isSelf ? 'disabled title="Cannot delete your own account"' : ''} class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 rounded-lg font-bold flex items-center gap-1 transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
+                  <span class="material-symbols-outlined text-xs">delete</span> Delete
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = '<div class="p-4 text-xs text-rose-600">Failed to load admin users.</div>';
+      }
+    }
+
+    function openStaffModal(user = null) {
+      const form = document.getElementById('staffForm');
+      if (form) form.reset();
+
+      const pwInput = document.getElementById('staffPassword');
+      const pwHint = document.getElementById('staffPasswordHint');
+
+      if (user) {
+        document.getElementById('staffId').value = user.id;
+        document.getElementById('staffModalTitle').textContent = `Edit Admin User: ${user.name}`;
+        document.getElementById('staffFullName').value = user.name || '';
+        document.getElementById('staffEmail').value = user.email || '';
+        document.getElementById('staffRole').value = user.role || 'order_manager';
+        document.getElementById('staffIsActive').checked = !!user.is_active;
+        pwInput.required = false;
+        pwInput.value = '';
+        pwHint.textContent = '(leave blank to keep current)';
+      } else {
+        document.getElementById('staffId').value = '';
+        document.getElementById('staffModalTitle').textContent = 'Add Admin User';
+        document.getElementById('staffRole').value = 'order_manager';
+        document.getElementById('staffIsActive').checked = true;
+        pwInput.required = true;
+        pwInput.value = '';
+        pwHint.textContent = '(required)';
+      }
+
+      document.getElementById('staffModal').classList.remove('hidden');
+    }
+
+    function closeStaffModal() {
+      document.getElementById('staffModal').classList.add('hidden');
+    }
+
+    async function handleSaveStaff(e) {
+      e.preventDefault();
+      const id = document.getElementById('staffId').value;
+      const name = document.getElementById('staffFullName').value.trim();
+      const email = document.getElementById('staffEmail').value.trim();
+      const role = document.getElementById('staffRole').value;
+      const password = document.getElementById('staffPassword').value;
+      const is_active = document.getElementById('staffIsActive').checked ? 1 : 0;
+
+      if (!id && !password) {
+        alert('Password is required when creating a new admin user.');
+        return;
+      }
+
+      const btn = document.getElementById('saveStaffBtn');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      try {
+        const url = id ? `/api/v1/auth/staff/${id}` : '/api/v1/auth/staff';
+        const method = id ? 'PUT' : 'POST';
+        const payload = { name, email, role, is_active };
+        if (password) payload.password = password;
+
+        const res = await fetch(url, {
+          method,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`
+          },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data.success) {
+          closeStaffModal();
+          await loadStaff();
+        } else {
+          alert('Failed to save admin user: ' + (data.error || 'Unknown error'));
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Server error while saving admin user.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    async function toggleStaffStatus(id) {
+      try {
+        const res = await fetch(`/api/v1/auth/staff/${id}/toggle`, {
+          method: 'PATCH',
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        const data = await res.json();
+        if (data.success) {
+          await loadStaff();
+        } else {
+          alert('Failed to update user status: ' + (data.error || 'Unknown error'));
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Server error while toggling user status.');
+      }
+    }
+
+    async function deleteStaff(id, name) {
+      if (!confirm(`Delete admin user "${name}"? This cannot be undone.`)) return;
+      try {
+        const res = await fetch(`/api/v1/auth/staff/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        const data = await res.json();
+        if (data.success) {
+          await loadStaff();
+        } else {
+          alert('Failed to delete admin user: ' + (data.error || 'Unknown error'));
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Server error while deleting admin user.');
+      }
+    }
+
+    // --- Categories Admin Loader & CRUD ---
+    window._adminCategoriesCache = [];
+
+    async function loadCategoriesAdmin() {
+      const container = document.getElementById('categoriesAdminTable');
+      if (!container) return;
+
+      try {
+        const res = await fetch('/api/v1/categories/admin', {
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        const data = await res.json();
+        if (!data.success) {
+          container.innerHTML = `<div class="p-6 text-center text-xs text-rose-700 bg-rose-50 rounded-xl border border-rose-200 font-semibold">${data.error || 'Failed to load categories.'}</div>`;
+          return;
+        }
+
+        window._adminCategoriesCache = data.categories || [];
+        if (!window._adminCategoriesCache.length) {
+          container.innerHTML = '<div class="p-6 text-center text-xs text-slate-400 italic bg-slate-50 rounded-xl border border-slate-200">No categories yet. Click "+ Add Category" to create one.</div>';
+          return;
+        }
+
+        container.innerHTML = window._adminCategoriesCache.map(c => {
+          const isActive = !!c.is_active;
+          const safeName = String(c.name || '').replace(/'/g, "\\'");
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+              <div class="flex items-center gap-3 min-w-0">
+                ${c.image_url
+                  ? `<img src="${c.image_url}" alt="${c.name}" class="w-11 h-11 rounded-xl object-cover border border-slate-200 bg-white shrink-0">`
+                  : `<div class="w-11 h-11 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 shrink-0"><span class="material-symbols-outlined text-lg">sell</span></div>`}
+                <div class="space-y-0.5 min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span class="font-bold text-slate-800 text-sm">${c.name}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isActive ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-600'}">
+                      ${isActive ? 'Active' : 'Hidden'}
+                    </span>
+                  </div>
+                  <div class="text-slate-500 text-[11px]">
+                    Slug: <span class="font-mono text-slate-700">${c.slug}</span> • Products: <strong>${c.product_count ?? 0}</strong> • Order: <strong>${c.display_order ?? 0}</strong>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openCategoryModal(window._adminCategoriesCache.find(x => x.id === ${c.id}))" class="px-2.5 py-1.5 bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 rounded-lg font-bold transition-colors">
+                  Edit
+                </button>
+                <button type="button" onclick="deleteCategory(${c.id}, '${safeName}')" class="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 rounded-lg font-bold flex items-center gap-1 transition-colors">
+                  <span class="material-symbols-outlined text-xs">delete</span> Delete
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = '<div class="p-4 text-xs text-rose-600">Failed to load categories.</div>';
+      }
+    }
+
+    function openCategoryModal(cat = null) {
+      const form = document.getElementById('categoryForm');
+      if (form) form.reset();
+
+      if (cat) {
+        document.getElementById('catId').value = cat.id;
+        document.getElementById('categoryModalTitle').textContent = `Edit Category: ${cat.name}`;
+        document.getElementById('catName').value = cat.name || '';
+        document.getElementById('catSlug').value = cat.slug || '';
+        document.getElementById('catDescription').value = cat.description || '';
+        document.getElementById('catImageUrl').value = cat.image_url || '';
+        document.getElementById('catDisplayOrder').value = cat.display_order ?? 0;
+        document.getElementById('catIsActive').checked = !!cat.is_active;
+      } else {
+        document.getElementById('catId').value = '';
+        document.getElementById('categoryModalTitle').textContent = 'Add Category';
+        document.getElementById('catDisplayOrder').value = 0;
+        document.getElementById('catIsActive').checked = true;
+      }
+
+      document.getElementById('categoryModal').classList.remove('hidden');
+    }
+
+    function closeCategoryModal() {
+      document.getElementById('categoryModal').classList.add('hidden');
+    }
+
+    async function uploadCategoryImage(inputEl) {
+      if (!inputEl.files || !inputEl.files[0]) return;
+      const formData = new FormData();
+      formData.append('file', inputEl.files[0]);
+      try {
+        const res = await fetch('/api/v1/products/admin/upload-media', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${authToken}` },
+          body: formData
+        });
+        const data = await res.json();
+        if (data.success && data.file_url) {
+          document.getElementById('catImageUrl').value = data.file_url;
+        } else {
+          alert('Upload failed: ' + (data.error || 'Server error'));
+        }
+      } catch (err) {
+        alert('Upload request failed.');
+      }
+      inputEl.value = '';
+    }
+
+    async function handleSaveCategory(e) {
+      e.preventDefault();
+      const id = document.getElementById('catId').value;
+      const name = document.getElementById('catName').value.trim();
+      const slug = document.getElementById('catSlug').value.trim();
+      const description = document.getElementById('catDescription').value.trim();
+      const image_url = document.getElementById('catImageUrl').value.trim();
+      const display_order = Number(document.getElementById('catDisplayOrder').value || 0);
+      const is_active = document.getElementById('catIsActive').checked ? 1 : 0;
+
+      const btn = document.getElementById('saveCategoryBtn');
+      const origText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      try {
+        const url = id ? `/api/v1/categories/admin/${id}` : '/api/v1/categories/admin';
+        const method = id ? 'PUT' : 'POST';
+        const res = await fetch(url, {
+          method,
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${authToken}`
+          },
+          body: JSON.stringify({
+            name,
+            slug: slug || undefined,
+            description: description || null,
+            image_url: image_url || null,
+            display_order,
+            is_active
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          closeCategoryModal();
+          await loadCategoriesAdmin();
+          await loadAdminCategories();
+        } else {
+          alert('Failed to save category: ' + (data.error || 'Unknown error'));
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Server error while saving category.');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origText;
+      }
+    }
+
+    async function deleteCategory(id, name) {
+      if (!confirm(`Delete category "${name}"? Products in this category will become uncategorized.`)) return;
+      try {
+        const res = await fetch(`/api/v1/categories/admin/${id}`, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${authToken}` }
+        });
+        const data = await res.json();
+        if (data.success) {
+          await loadCategoriesAdmin();
+          await loadAdminCategories();
+        } else {
+          alert('Failed to delete category: ' + (data.error || 'Unknown error'));
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Server error while deleting category.');
       }
     }
 

@@ -603,22 +603,26 @@
 
       if (shopSearchQuery) {
         const q = shopSearchQuery.toLowerCase();
-        list = list.filter(p =>
-          (p.name && p.name.toLowerCase().includes(q)) ||
-          (p.short_description && p.short_description.toLowerCase().includes(q)) ||
-          (p.category_name && p.category_name.toLowerCase().includes(q)) ||
-          (p.slug && p.slug.toLowerCase().includes(q))
-        );
+        list = list.filter(p => {
+          const placement = (p.specifications && p.specifications.placement) || {};
+          return (placement.character && placement.character.toLowerCase() === q) ||
+            (p.name && p.name.toLowerCase().includes(q)) ||
+            (p.short_description && p.short_description.toLowerCase().includes(q)) ||
+            (p.category_name && p.category_name.toLowerCase().includes(q)) ||
+            (p.slug && p.slug.toLowerCase().includes(q));
+        });
       }
 
       if (shopCategory !== 'all') {
         list = list.filter(p => {
+          const placement = (p.specifications && p.specifications.placement) || {};
+          const secs = Array.isArray(placement.sections) ? placement.sections : [];
           const text = `${p.name || ''} ${p.slug || ''} ${p.category_name || ''} ${p.short_description || ''}`.toLowerCase();
-          if (shopCategory === 'teddy') return text.includes('teddy') || text.includes('bear');
-          if (shopCategory === 'bunny') return text.includes('bunny') || text.includes('rabbit') || text.includes('dino') || text.includes('panda');
-          if (shopCategory === 'giant') return text.includes('giant') || text.includes('long') || text.includes('50cm') || text.includes('55cm') || text.includes('pillow');
-          if (shopCategory === 'sleepies') return text.includes('sleep') || text.includes('warm') || text.includes('pouch') || text.includes('gift');
-          if (shopCategory === 'new') return Boolean(p.is_featured) || text.includes('new');
+          if (shopCategory === 'teddy') return text.includes('teddy') || text.includes('bear') || secs.includes('for-her-him');
+          if (shopCategory === 'bunny') return secs.includes('bunny') || secs.includes('for-kids') || text.includes('bunny') || text.includes('rabbit') || text.includes('dino') || text.includes('panda');
+          if (shopCategory === 'giant') return secs.includes('giant') || placement.size_tier === 'giant' || text.includes('giant') || text.includes('long') || text.includes('50cm') || text.includes('55cm') || text.includes('pillow');
+          if (shopCategory === 'sleepies') return secs.includes('sleepies') || secs.includes('soft-plush-gifts') || text.includes('sleep') || text.includes('warm') || text.includes('pouch') || text.includes('gift');
+          if (shopCategory === 'new') return secs.includes('new-arrivals') || Boolean(p.is_featured) || text.includes('new');
           if (shopCategory === 'sale') return Number(p.discount_percentage) > 0 || (p.sale_price && p.sale_price < p.regular_price);
           return true;
         });
@@ -626,6 +630,8 @@
 
       if (shopSize !== 'all') {
         list = list.filter(p => {
+          const placement = (p.specifications && p.specifications.placement) || {};
+          if (placement.size_tier) return placement.size_tier === shopSize;
           const text = `${p.name || ''} ${p.short_description || ''} ${p.size || ''}`.toLowerCase();
           if (shopSize === 'small') return text.includes('small') || text.includes('25cm') || text.includes('30cm') || (!text.includes('giant') && !text.includes('50cm') && !text.includes('55cm'));
           if (shopSize === 'large') return text.includes('large') || text.includes('40cm') || text.includes('45cm');

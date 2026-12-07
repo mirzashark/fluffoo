@@ -1,9 +1,91 @@
 import express from 'express';
+import fs from 'fs';
+import path from 'path';
+import { execFile } from 'child_process';
+import { promisify } from 'util';
 import db from '../db/database.js';
 import { authenticateToken, requireStaffRole } from '../middleware/auth.js';
 import { uploadProductImage } from '../middleware/upload.js';
 
+const execFileAsync = promisify(execFile);
 const router = express.Router();
+
+let cachedFfmpegConfig;
+
+async function getFfmpegConfig() {
+  if (cachedFfmpegConfig !== undefined) return cachedFfmpegConfig;
+  const candidates = ['ffmpeg'];
+  if (process.platform === 'win32') {
+    candidates.push('C:\\xampp\\ffmpeg\\bin\\ffmpeg.exe');
+  }
+  for (const bin of candidates) {
+    try {
+      const { stdout } = await execFileAsync(bin, ['-encoders'], { timeout: 5000 });
+      const videoArgs = stdout.includes('libx264')
+        ? ['-c:v', 'libx264', '-preset', 'fast', '-crf', '23']
+        : stdout.includes('libopenh264')
+          ? ['-c:v', 'libopenh264', '-b:v', '1500k']
+          : null;
+      if (videoArgs) {
+        cachedFfmpegConfig = { bin, videoArgs };
+        return cachedFfmpegConfig;
+      }
+    } catch {
+      // Try next candidate
+    }
+  }
+  cachedFfmpegConfig = null;
+  return null;
+}
+
+async function transcodeToH264IfNeeded(file) {
+  if (!file.mimetype.startsWith('video/')) return file.filename;
+  const ext = path.extname(file.filename).toLowerCase();
+  const buf = await fs.promises.readFile(file.path);
+  const isHevc = buf.includes('hvc1') || buf.includes('hev1');
+  const needsTranscode = isHevc || ext === '.mov' || (ext === '.mp4' && !buf.includes('avc1'));
+  if (!needsTranscode) return file.filename;
+
+  const ffmpeg = await getFfmpegConfig();
+  if (!ffmpeg) {
+    console.warn('Video transcoding skipped: ffmpeg with H.264 encoder unavailable.');
+    return file.filename;
+  }
+
+  const targetFilename = ext === '.mov'
+    ? file.filename.replace(/\.mov$/i, '.mp4')
+    : file.filename;
+  const targetPath = path.join(path.dirname(file.path), targetFilename);
+  const tmpPath = `${targetPath}.tmp.mp4`;
+
+  try {
+    await execFileAsync(
+      ffmpeg.bin,
+      [
+        '-y',
+        '-i', file.path,
+        ...ffmpeg.videoArgs,
+        '-pix_fmt', 'yuv420p',
+        '-movflags', '+faststart',
+        '-c:a', 'aac',
+        tmpPath
+      ],
+      { timeout: 120000 }
+    );
+    const stat = await fs.promises.stat(tmpPath);
+    if (stat.size > 0) {
+      await fs.promises.rename(tmpPath, targetPath);
+      if (targetPath !== file.path) {
+        await fs.promises.unlink(file.path).catch(() => {});
+      }
+      return targetFilename;
+    }
+  } catch (err) {
+    console.warn('Video transcoding failed, keeping original upload:', err.message);
+  }
+  await fs.promises.unlink(tmpPath).catch(() => {});
+  return file.filename;
+}
 
 // --- Public Storefront Endpoints ---
 
@@ -69,6 +151,7 @@ router.get('/', (req, res) => {
     const products = db.prepare(query).all(...params).map(p => ({
       ...p,
       images: JSON.parse(p.images || '[]'),
+      specifications: JSON.parse(p.specifications || '{}'),
       discount_percentage: p.sale_price && p.sale_price < p.regular_price
         ? Math.round(((p.regular_price - p.sale_price) / p.regular_price) * 100)
         : 0
@@ -182,18 +265,20 @@ router.get('/admin/all', authenticateToken, requireStaffRole('product_manager', 
 });
 
 // Admin upload product media (images or videos)
-router.post('/admin/upload-media', authenticateToken, requireStaffRole('product_manager', 'super_admin'), uploadProductImage.single('file'), (req, res) => {
+router.post('/admin/upload-media', authenticateToken, requireStaffRole('product_manager', 'super_admin'), uploadProductImage.single('file'), async (req, res) => {
   try {
     if (!req.file) {
       return res.status(400).json({ success: false, error: 'No media file provided.' });
     }
-    const fileUrl = `/uploads/products/${req.file.filename}`;
+    const isVideo = req.file.mimetype.startsWith('video/');
+    const filename = isVideo ? await transcodeToH264IfNeeded(req.file) : req.file.filename;
+    const fileUrl = `/uploads/products/${filename}`;
     res.json({
       success: true,
       file_url: fileUrl,
-      filename: req.file.filename,
+      filename,
       mimetype: req.file.mimetype,
-      is_video: req.file.mimetype.startsWith('video/')
+      is_video: isVideo
     });
   } catch (err) {
     res.status(500).json({ success: false, error: err.message });
