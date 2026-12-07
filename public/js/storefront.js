@@ -7,8 +7,30 @@ let deliveryZones = [];
 let storeSettings = {};
 let appliedCoupon = null;
 
+function initGlobalSparkleTrail() {
+  if (typeof window === 'undefined' || !window.matchMedia('(pointer: fine)').matches) return;
+  let lastT = 0;
+  const sparks = ['✨', '💛', '💖', '🌟'];
+  document.addEventListener('pointermove', e => {
+    const now = Date.now();
+    if (now - lastT < 90) return;
+    lastT = now;
+    const el = document.createElement('span');
+    el.className = 'hero-sparkle';
+    el.textContent = sparks[Math.floor(Math.random() * sparks.length)];
+    el.style.left = `${e.clientX}px`;
+    el.style.top = `${e.clientY}px`;
+    el.style.setProperty('--tx', `${Math.round((Math.random() - 0.5) * 32)}px`);
+    el.style.setProperty('--ty', `${-22 - Math.round(Math.random() * 24)}px`);
+    el.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 40)}deg`);
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 700);
+  }, { passive: true });
+}
+
 // Initialize on page load
 document.addEventListener('DOMContentLoaded', async () => {
+  initGlobalSparkleTrail();
   await fetchInitialData();
   updateHeaderCart();
   updateHeaderWishlist();
@@ -219,12 +241,12 @@ function renderCatalogGrid(productsToRender, filterLabel) {
       : '';
 
     return `
-      <div class="product-card card-pop-in group bg-white rounded-2xl md:rounded-3xl p-2.5 md:p-4 shadow-xs hover:-translate-y-2.5 border border-butter/50 hover:border-sunshine hover:shadow-[0_20px_44px_rgba(255,213,42,0.28)] transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] flex flex-col justify-between" style="animation-delay: ${Math.min(idx, 8) * 65}ms" data-category="${cat}">
+      <div class="product-card card-pop-in group relative hover:z-20 bg-white rounded-2xl md:rounded-3xl p-2.5 md:p-4 shadow-xs hover:-translate-y-2.5 border border-butter/50 hover:border-sunshine hover:shadow-[0_20px_44px_rgba(255,213,42,0.28)] transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] flex flex-col justify-between" style="animation-delay: ${Math.min(idx, 8) * 65}ms" data-category="${cat}">
         <div>
-          <a href="/product/${p.slug}" class="block relative w-full aspect-[4/5] rounded-xl md:rounded-2xl bg-butter-light/50 overflow-hidden mb-2.5 md:mb-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine">
-            <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" src="${p.featured_image || ''}" alt="${p.name}" width="400" height="500">
+          <a href="/product/${p.slug}" class="block relative w-full aspect-[4/5] rounded-xl md:rounded-2xl bg-butter-light/50 overflow-visible mb-2.5 md:mb-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine">
+            <img class="w-full h-full object-cover rounded-xl md:rounded-2xl group-hover:scale-110 group-hover:-translate-y-3 group-hover:shadow-[0_20px_38px_rgba(81,53,38,0.22)] transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]" src="${p.featured_image || ''}" alt="${p.name}" width="400" height="500">
             ${topBadge}
-            <button type="button" data-wishlist-id="${p.id}" aria-label="Save to wishlist" class="absolute top-2 right-2 md:top-3 md:right-3 w-8 h-8 md:w-9 md:h-9 rounded-full ${isWishlisted(p.id) ? 'bg-pink-accent text-white shadow-sm' : 'bg-white/90 hover:bg-white text-pink-accent'} hover:scale-110 active:scale-[0.98] flex items-center justify-center transition-[transform,background-color,color] duration-200 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine" onclick="event.preventDefault(); event.stopPropagation(); toggleWishlist(this, ${p.id})">
+            <button type="button" data-wishlist-id="${p.id}" aria-label="Save to wishlist" class="absolute top-2 right-2 md:top-3 md:right-3 z-10 w-8 h-8 md:w-9 md:h-9 rounded-full ${isWishlisted(p.id) ? 'bg-pink-accent text-white shadow-sm' : 'bg-white/90 hover:bg-white text-pink-accent'} hover:scale-110 active:scale-[0.98] flex items-center justify-center transition-[transform,background-color,color] duration-200 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine" onclick="event.preventDefault(); event.stopPropagation(); toggleWishlist(this, ${p.id})">
               <span class="material-symbols-outlined text-base md:text-lg" style="font-variation-settings: 'FILL' ${isWishlisted(p.id) ? 1 : 0};">favorite</span>
             </button>
           </a>

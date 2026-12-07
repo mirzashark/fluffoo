@@ -1030,7 +1030,7 @@
       allReveal.forEach(el => io.observe(el));
     })();
 
-    (function initScrollProgressAndHeroSparkles() {
+    (function initScrollProgress() {
       const bar = document.getElementById('scrollProgressBar');
       if (bar) {
         const updateBar = () => {
@@ -1039,26 +1039,6 @@
         };
         window.addEventListener('scroll', updateBar, { passive: true });
         updateBar();
-      }
-      const hero = document.getElementById('heroSlide1');
-      if (hero && window.matchMedia('(pointer: fine)').matches) {
-        let lastT = 0;
-        const sparks = ['✨', '💛', '💖', '🌟'];
-        hero.addEventListener('pointermove', e => {
-          const now = Date.now();
-          if (now - lastT < 95) return;
-          lastT = now;
-          const el = document.createElement('span');
-          el.className = 'hero-sparkle';
-          el.textContent = sparks[Math.floor(Math.random() * sparks.length)];
-          el.style.left = `${e.clientX}px`;
-          el.style.top = `${e.clientY}px`;
-          el.style.setProperty('--tx', `${Math.round((Math.random() - 0.5) * 32)}px`);
-          el.style.setProperty('--ty', `${-22 - Math.round(Math.random() * 24)}px`);
-          el.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 40)}deg`);
-          document.body.appendChild(el);
-          setTimeout(() => el.remove(), 700);
-        });
       }
     })();
   </script>
