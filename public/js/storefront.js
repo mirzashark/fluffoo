@@ -100,9 +100,6 @@ function addToBag(productName, customPrice, customImg) {
 function addToBagById(productId) {
   const item = catalogProducts.find(p => p.id === productId);
   if (!item) return;
-  if (btn && !btn.getAttribute('data-wishlist-id')) {
-    btn.setAttribute('data-wishlist-id', String(item.id));
-  }
   const price = item.sale_price || item.regular_price;
   const existingIndex = cart.findIndex(c => c.product_id === item.id && (!c.variation_id));
   if (existingIndex > -1) {
