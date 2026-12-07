@@ -100,6 +100,9 @@ function addToBag(productName, customPrice, customImg) {
 function addToBagById(productId) {
   const item = catalogProducts.find(p => p.id === productId);
   if (!item) return;
+  if (btn && !btn.getAttribute('data-wishlist-id')) {
+    btn.setAttribute('data-wishlist-id', String(item.id));
+  }
   const price = item.sale_price || item.regular_price;
   const existingIndex = cart.findIndex(c => c.product_id === item.id && (!c.variation_id));
   if (existingIndex > -1) {
@@ -200,8 +203,8 @@ function renderCatalogGrid(productsToRender, filterLabel) {
           <a href="/product/${p.slug}" class="block relative w-full aspect-[4/5] rounded-xl md:rounded-2xl bg-butter-light/50 overflow-hidden mb-2.5 md:mb-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine">
             <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]" src="${p.featured_image || ''}" alt="${p.name}" width="400" height="500">
             ${topBadge}
-            <button type="button" data-wishlist-id="${p.id}" aria-label="Save to wishlist" class="absolute top-2 right-2 md:top-3 md:right-3 w-8 h-8 md:w-9 md:h-9 rounded-full bg-white/90 hover:bg-white text-pink-accent hover:scale-110 active:scale-[0.98] flex items-center justify-center transition-[transform,background-color] duration-200 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine" onclick="event.preventDefault(); event.stopPropagation(); toggleWishlist(this, ${p.id})">
-              <span class="material-symbols-outlined text-base md:text-lg">${isWishlisted(p.id) ? 'favorite' : 'favorite_border'}</span>
+            <button type="button" data-wishlist-id="${p.id}" aria-label="Save to wishlist" class="absolute top-2 right-2 md:top-3 md:right-3 w-8 h-8 md:w-9 md:h-9 rounded-full ${isWishlisted(p.id) ? 'bg-pink-accent text-white shadow-sm' : 'bg-white/90 hover:bg-white text-pink-accent'} hover:scale-110 active:scale-[0.98] flex items-center justify-center transition-[transform,background-color,color] duration-200 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine" onclick="event.preventDefault(); event.stopPropagation(); toggleWishlist(this, ${p.id})">
+              <span class="material-symbols-outlined text-base md:text-lg" style="font-variation-settings: 'FILL' ${isWishlisted(p.id) ? 1 : 0};">favorite</span>
             </button>
           </a>
           <span class="block text-[11px] md:text-xs font-semibold text-charcoal/70 mb-0.5 md:mb-1 truncate">${p.category_name || 'Plush Cuddle'}</span>
@@ -733,8 +736,17 @@ function updateHeaderWishlist(animate = false) {
   }
   document.querySelectorAll('button[data-wishlist-id]').forEach(btn => {
     const id = btn.getAttribute('data-wishlist-id');
+    const saved = isWishlisted(id);
     const icon = btn.querySelector('.material-symbols-outlined');
-    if (icon) icon.textContent = isWishlisted(id) ? 'favorite' : 'favorite_border';
+    if (icon) {
+      icon.textContent = 'favorite';
+      icon.style.fontVariationSettings = `'FILL' ${saved ? 1 : 0}`;
+    }
+    btn.classList.toggle('bg-pink-accent', saved);
+    btn.classList.toggle('text-white', saved);
+    btn.classList.toggle('bg-white/90', !saved);
+    btn.classList.toggle('hover:bg-white', !saved);
+    btn.classList.toggle('text-pink-accent', !saved);
   });
 }
 
@@ -779,6 +791,9 @@ function toggleWishlist(btn, productId) {
     };
   }
   if (!item) return;
+  if (btn && !btn.getAttribute('data-wishlist-id')) {
+    btn.setAttribute('data-wishlist-id', String(item.id));
+  }
 
   const idx = wishlist.findIndex(w => String(w.id) === String(item.id));
   if (idx >= 0) {
