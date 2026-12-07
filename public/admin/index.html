@@ -617,48 +617,78 @@
         </div>
 
         <!-- ================= 9. SETTINGS (SRS § 7.13) ================= -->
-        <div id="tab-settings" class="tab-content space-y-4">
-          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs max-w-2xl">
-            <h3 class="font-display font-bold text-base text-slate-800 mb-4">Store &amp; Payment Configuration</h3>
-            <form onsubmit="handleSaveSettings(event)" class="space-y-4 text-xs">
-              <div>
-                <label class="block font-bold text-slate-700 mb-1">Official WhatsApp Business Number</label>
-                <input type="text" id="settingWhatsapp" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3">
+        <div id="tab-settings" class="tab-content space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs">
+              <h3 class="font-display font-bold text-base text-slate-800 mb-4">Store &amp; Payment Configuration</h3>
+              <form onsubmit="handleSaveSettings(event)" class="space-y-4 text-xs">
+                <div>
+                  <label class="block font-bold text-slate-700 mb-1">Official WhatsApp Business Number</label>
+                  <input type="text" id="settingWhatsapp" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3">
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Bank Name</label>
+                    <input type="text" id="settingBankName" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3">
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Account Title</label>
+                    <input type="text" id="settingAccountTitle" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3">
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Account Number</label>
+                    <input type="text" id="settingAccountNum" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3">
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">IBAN</label>
+                    <input type="text" id="settingIBAN" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3">
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">EasyPaisa / JazzCash Number</label>
+                    <input type="text" id="settingWalletNum" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3">
+                  </div>
+                  <div>
+                    <label class="block font-bold text-slate-700 mb-1">Free Shipping Threshold (PKR)</label>
+                    <input type="number" id="settingFreeShipping" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3">
+                  </div>
+                </div>
+                <button type="submit" class="px-6 py-3 bg-cocoa text-white font-bold rounded-xl hover:bg-cocoa/90">
+                  Save Store Settings
+                </button>
+              </form>
+            </div>
+
+            <!-- Product Specification Fields Manager -->
+            <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
+              <div class="flex items-start justify-between gap-3">
+                <div>
+                  <h3 class="font-display font-bold text-base text-slate-800">Product Specifications</h3>
+                  <p class="text-xs text-slate-500 mt-0.5">Add, edit, or remove global specification fields shown in the Product Editor.</p>
+                </div>
               </div>
-              <div class="grid grid-cols-2 gap-4">
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">Bank Name</label>
-                  <input type="text" id="settingBankName" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3">
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">Account Title</label>
-                  <input type="text" id="settingAccountTitle" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3">
-                </div>
-              </div>
-              <div class="grid grid-cols-2 gap-4">
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">Account Number</label>
-                  <input type="text" id="settingAccountNum" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3">
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">IBAN</label>
-                  <input type="text" id="settingIBAN" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3">
-                </div>
-              </div>
-              <div class="grid grid-cols-2 gap-4">
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">EasyPaisa / JazzCash Number</label>
-                  <input type="text" id="settingWalletNum" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3">
-                </div>
-                <div>
-                  <label class="block font-bold text-slate-700 mb-1">Free Shipping Threshold (PKR)</label>
-                  <input type="number" id="settingFreeShipping" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3">
-                </div>
-              </div>
-              <button type="submit" class="px-6 py-3 bg-cocoa text-white font-bold rounded-xl hover:bg-cocoa/90">
-                Save Store Settings
-              </button>
-            </form>
+              <form onsubmit="handleAddSpecField(event)" class="flex flex-col sm:flex-row gap-2 text-xs">
+                <input type="text" id="newSpecLabel" required placeholder="Field name (e.g. Weight)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:bg-white outline-none">
+                <input type="text" id="newSpecPlaceholder" placeholder="Placeholder (e.g. 450g)" class="flex-1 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:bg-white outline-none">
+                <button type="submit" class="px-4 py-2.5 bg-sunshine hover:bg-sunshine-hover text-cocoa font-bold rounded-xl border border-sunshine-hover shrink-0">+ Add Spec</button>
+              </form>
+              <div id="specTemplatesList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+          <!-- Categories Quick Access Card in Settings -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 class="font-display font-bold text-base text-slate-800">Storefront Categories</h3>
+              <p class="text-xs text-slate-500 mt-0.5">Add, edit, reorder, or remove product categories across your store.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openCategoryModal()" class="px-4 py-2 bg-sunshine hover:bg-sunshine-hover text-cocoa font-bold text-xs rounded-xl border border-sunshine-hover">+ Add Category</button>
+              <button type="button" onclick="switchTab('categories')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl">Manage All Categories →</button>
+            </div>
           </div>
         </div>
 
@@ -1167,35 +1197,14 @@
 
         <!-- 4. Specifications Block -->
         <div class="bg-slate-50/80 p-4 rounded-2xl border border-slate-200 space-y-3">
-          <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-            <span class="material-symbols-outlined text-blue-600 text-base">tune</span> Product Specifications
-          </h4>
-          <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Material</label>
-              <input type="text" id="specMaterial" placeholder="Ultra-soft Plush Velvet, 100% Hypoallergenic" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs">
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Filling</label>
-              <input type="text" id="specFilling" placeholder="Premium 3D PP Cotton (High Resilience)" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs">
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Available Sizes</label>
-              <input type="text" id="specSizes" placeholder="30 cm, 45 cm, 60 cm" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs">
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Washing / Care</label>
-              <input type="text" id="specCare" placeholder="Hand wash or gentle cycle 30°C" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs">
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Age Recommendation</label>
-              <input type="text" id="specAge" placeholder="Safe for ages 3+" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs">
-            </div>
-            <div>
-              <label class="block font-bold text-slate-700 mb-1">Packaging</label>
-              <input type="text" id="specPackaging" placeholder="Fluffoo Signature Gift Box" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs">
-            </div>
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+              <span class="material-symbols-outlined text-blue-600 text-base">tune</span> Product Specifications
+            </h4>
+            <button type="button" onclick="addCustomSpecRow()" class="px-3 py-1 bg-white hover:bg-amber-50 border border-slate-200 rounded-lg text-[11px] font-bold text-slate-700">+ Custom Spec</button>
           </div>
+          <div id="dynamicSpecsGrid" class="grid grid-cols-2 md:grid-cols-3 gap-3"></div>
+          <div id="customSpecsRows" class="space-y-2"></div>
         </div>
 
         <!-- 5. Rich Description & Visual Infographics (Provision for Text, Videos, Pictures) -->
@@ -1725,6 +1734,7 @@
 
       if (!id) {
         // Create Mode
+        renderProductSpecsEditor({});
         document.getElementById('prodId').value = '';
         document.getElementById('productModalSubtitle').textContent = 'Catalog Management';
         document.getElementById('productModalTitle').textContent = 'Add New Product';
@@ -1784,12 +1794,7 @@
 
         // Specifications
         const specs = p.specifications || {};
-        document.getElementById('specMaterial').value = specs.Material || specs.material || '';
-        document.getElementById('specFilling').value = specs.Filling || specs.filling || '';
-        document.getElementById('specSizes').value = specs['Sizes Available'] || specs.sizes || '';
-        document.getElementById('specCare').value = specs['Washing / Care'] || specs.care || '';
-        document.getElementById('specAge').value = specs['Age Recommendation'] || specs.age || '';
-        document.getElementById('specPackaging').value = specs.Packaging || specs.packaging || '';
+        renderProductSpecsEditor(specs);
         const placement = specs.placement || {};
         const assignedSections = Array.isArray(placement.sections) ? placement.sections : [];
         document.querySelectorAll('input[name="prodPlacementSections"]').forEach(cb => {
@@ -2786,18 +2791,21 @@
       const placementCharacter = document.getElementById('prodCharacterTag').value.trim();
       const placementSizeTier = document.getElementById('prodSizeTier').value.trim();
       const specifications = {
-        Material: document.getElementById('specMaterial').value.trim(),
-        Filling: document.getElementById('specFilling').value.trim(),
-        'Sizes Available': document.getElementById('specSizes').value.trim(),
-        'Washing / Care': document.getElementById('specCare').value.trim(),
-        'Age Recommendation': document.getElementById('specAge').value.trim(),
-        Packaging: document.getElementById('specPackaging').value.trim(),
         placement: {
           sections: placementSections,
           character: placementCharacter,
           size_tier: placementSizeTier
         }
       };
+      document.querySelectorAll('.dynamic-spec-input').forEach(inp => {
+        const label = (inp.dataset.label || '').trim();
+        if (label) specifications[label] = inp.value.trim();
+      });
+      document.querySelectorAll('.custom-spec-row').forEach(row => {
+        const k = row.querySelector('.custom-spec-key')?.value.trim();
+        const v = row.querySelector('.custom-spec-val')?.value.trim() || '';
+        if (k) specifications[k] = v;
+      });
 
       const payload = {
         name,
@@ -3541,6 +3549,135 @@
     }
 
     // --- Settings Loader ---
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    const DEFAULT_SPEC_FIELDS = [
+      { label: 'Material', placeholder: 'Ultra-soft Plush Velvet, 100% Hypoallergenic' },
+      { label: 'Filling', placeholder: 'Premium 3D PP Cotton (High Resilience)' },
+      { label: 'Sizes Available', placeholder: '30 cm, 45 cm, 60 cm' },
+      { label: 'Washing / Care', placeholder: 'Hand wash or gentle cycle 30°C' },
+      { label: 'Age Recommendation', placeholder: 'Safe for ages 3+' },
+      { label: 'Packaging', placeholder: 'Fluffoo Signature Gift Box' }
+    ];
+    let adminSpecFields = [...DEFAULT_SPEC_FIELDS];
+
+    function renderSpecTemplatesList() {
+      const container = document.getElementById('specTemplatesList');
+      if (!container) return;
+      if (!adminSpecFields.length) {
+        container.innerHTML = '<p class="text-xs text-slate-400 italic py-3 text-center">No global specification fields configured. Add one above.</p>';
+        return;
+      }
+      container.innerHTML = adminSpecFields.map((f, idx) => `
+        <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs">
+          <div class="min-w-0">
+            <strong class="text-slate-800 block truncate">${escapeHtml(f.label)}</strong>
+            <span class="text-[11px] text-slate-500 block truncate">${escapeHtml(f.placeholder || 'No placeholder')}</span>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="editSpecField(${idx})" class="px-2.5 py-1 bg-white hover:bg-amber-50 border border-slate-200 rounded-lg font-bold text-slate-700">Edit</button>
+            <button type="button" onclick="removeSpecField(${idx})" class="px-2.5 py-1 bg-white hover:bg-rose-50 border border-slate-200 rounded-lg font-bold text-rose-600">Remove</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function persistSpecFields() {
+      const res = await fetch('/api/v1/settings/admin', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${authToken}`
+        },
+        body: JSON.stringify({ settings: { product_spec_fields: JSON.stringify(adminSpecFields) } })
+      });
+      const d = await res.json();
+      if (!d.success) alert(d.error || 'Failed to save specification fields');
+      renderSpecTemplatesList();
+    }
+
+    async function handleAddSpecField(e) {
+      e.preventDefault();
+      const labelEl = document.getElementById('newSpecLabel');
+      const phEl = document.getElementById('newSpecPlaceholder');
+      const label = labelEl.value.trim();
+      if (!label) return;
+      if (adminSpecFields.some(f => f.label.toLowerCase() === label.toLowerCase())) {
+        alert('A specification field with that name already exists.');
+        return;
+      }
+      adminSpecFields.push({ label, placeholder: phEl.value.trim() });
+      labelEl.value = '';
+      phEl.value = '';
+      await persistSpecFields();
+    }
+
+    async function editSpecField(idx) {
+      const cur = adminSpecFields[idx];
+      if (!cur) return;
+      const newLabel = prompt('Specification Field Name:', cur.label);
+      if (newLabel === null || !newLabel.trim()) return;
+      const newPlaceholder = prompt('Default Placeholder (optional):', cur.placeholder || '');
+      if (newPlaceholder === null) return;
+      adminSpecFields[idx] = { label: newLabel.trim(), placeholder: newPlaceholder.trim() };
+      await persistSpecFields();
+    }
+
+    async function removeSpecField(idx) {
+      const cur = adminSpecFields[idx];
+      if (!cur) return;
+      if (!confirm(`Remove "${cur.label}" from global specification fields?`)) return;
+      adminSpecFields.splice(idx, 1);
+      await persistSpecFields();
+    }
+
+    function addCustomSpecRow(key = '', val = '') {
+      const wrap = document.getElementById('customSpecsRows');
+      if (!wrap) return;
+      const row = document.createElement('div');
+      row.className = 'custom-spec-row grid grid-cols-12 gap-2 items-center';
+      row.innerHTML = `
+        <input type="text" value="${escapeHtml(key)}" placeholder="Spec Name (e.g. Weight)" class="custom-spec-key col-span-5 bg-white border border-slate-200 rounded-xl p-2 text-xs">
+        <input type="text" value="${escapeHtml(val)}" placeholder="Value (e.g. 450g)" class="custom-spec-val col-span-6 bg-white border border-slate-200 rounded-xl p-2 text-xs">
+        <button type="button" onclick="this.parentElement.remove()" title="Remove Spec" class="col-span-1 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs flex items-center justify-center">✕</button>
+      `;
+      wrap.appendChild(row);
+    }
+
+    function renderProductSpecsEditor(specs = {}) {
+      const grid = document.getElementById('dynamicSpecsGrid');
+      const customWrap = document.getElementById('customSpecsRows');
+      if (!grid) return;
+      const usedKeys = new Set(['placement']);
+      grid.innerHTML = adminSpecFields.map(f => {
+        const lowerKey = f.label.toLowerCase();
+        const matchedKey = Object.keys(specs).find(k => k.toLowerCase() === lowerKey);
+        if (matchedKey) usedKeys.add(matchedKey);
+        const val = matchedKey ? (specs[matchedKey] || '') : '';
+        return `
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">${escapeHtml(f.label)}</label>
+            <input type="text" data-label="${escapeHtml(f.label)}" value="${escapeHtml(String(val))}" placeholder="${escapeHtml(f.placeholder || '')}" class="dynamic-spec-input w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs">
+          </div>
+        `;
+      }).join('');
+      if (customWrap) {
+        customWrap.innerHTML = '';
+        Object.entries(specs).forEach(([k, v]) => {
+          if (!usedKeys.has(k) && typeof v === 'string' && v.trim() !== '') {
+            addCustomSpecRow(k, v);
+          }
+        });
+      }
+    }
+
     async function loadSettings() {
       try {
         const res = await fetch('/api/v1/settings');
@@ -3554,6 +3691,13 @@
         document.getElementById('settingIBAN').value = s.bank_iban || '';
         document.getElementById('settingWalletNum').value = s.easypaisa_number || '';
         document.getElementById('settingFreeShipping').value = s.free_shipping_threshold || '3500';
+        if (s.product_spec_fields) {
+          try {
+            const parsed = JSON.parse(s.product_spec_fields);
+            if (Array.isArray(parsed)) adminSpecFields = parsed;
+          } catch {}
+        }
+        renderSpecTemplatesList();
       } catch (e) {
         console.error(e);
       }
