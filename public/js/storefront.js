@@ -169,8 +169,9 @@ function renderCatalogGrid(productsToRender, filterLabel) {
 
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
   const isShopPage = typeof window !== 'undefined' && window.location.pathname.startsWith('/shop');
-  const shouldCapMobile = isMobile && !isShopPage && !activeLabel && !showAllMobileProducts && displayProducts.length > 6;
-  const productsToShow = shouldCapMobile ? displayProducts.slice(0, 6) : displayProducts;
+  const homeLimit = isMobile ? 4 : 8;
+  const shouldCapHome = !isShopPage && !activeLabel && displayProducts.length > homeLimit;
+  const productsToShow = shouldCapHome ? displayProducts.slice(0, homeLimit) : displayProducts;
 
   grid.innerHTML = productsToShow.map((p, idx) => {
     let cat = 'fluffoo';
@@ -220,13 +221,11 @@ function renderCatalogGrid(productsToRender, filterLabel) {
     `;
   }).join('');
 
-  if (isMobile && !activeLabel && displayProducts.length > 6) {
+  if (shouldCapHome) {
     const wrap = document.createElement('div');
     wrap.id = 'mobileShowAllWrap';
-    wrap.className = 'md:hidden mt-6 text-center';
-    wrap.innerHTML = showAllMobileProducts
-      ? `<button type="button" onclick="toggleShowAllMobileProducts()" class="px-6 py-3 rounded-full bg-white border border-butter text-cocoa font-bold text-sm shadow-xs hover:bg-butter-light active:scale-[0.98] transition-[transform,background-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine">Show Less</button>`
-      : `<button type="button" onclick="toggleShowAllMobileProducts()" class="px-7 py-3.5 rounded-full bg-sunshine hover:bg-sunshine-hover text-cocoa font-bold text-sm shadow-sm border border-sunshine-hover active:scale-[0.98] transition-[transform,background-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine">View All ${displayProducts.length} Plushies</button>`;
+    wrap.className = 'mt-8 text-center';
+    wrap.innerHTML = `<a href="/shop" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-sunshine hover:bg-sunshine-hover text-cocoa font-bold text-sm shadow-sm border border-sunshine-hover active:scale-[0.98] transition-[transform,background-color] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine"><span>Explore All ${displayProducts.length} Plushies</span><span class="material-symbols-outlined text-base">arrow_forward</span></a>`;
     grid.parentNode.insertBefore(wrap, grid.nextSibling);
   }
 }
