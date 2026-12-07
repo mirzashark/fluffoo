@@ -99,7 +99,6 @@ function addToBag(productName, customPrice, customImg) {
 
 function spawnCuddleBurst(targetEl, emojis = ['💛', '✨', '💖', '🧸']) {
   if (typeof window === 'undefined' || !targetEl || !targetEl.getBoundingClientRect) return;
-  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const rect = targetEl.getBoundingClientRect();
   const cx = rect.left + rect.width / 2;
   const cy = rect.top + rect.height / 2;
