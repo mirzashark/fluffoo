@@ -490,13 +490,24 @@
               <p class="text-xs text-slate-500">Manage collections shown in Product Add/Edit under Storefront Elements &amp; Collections.</p>
             </div>
             <form onsubmit="handleAddCollection(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 items-end">
-              <div class="md:col-span-5">
+              <div class="md:col-span-3">
                 <label class="block text-xs font-bold text-slate-700 mb-1">Collection Name *</label>
                 <input id="newCollectionName" type="text" required placeholder="e.g. Eid Gift Bundles" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
               </div>
-              <div class="md:col-span-5">
+              <div class="md:col-span-3">
                 <label class="block text-xs font-bold text-slate-700 mb-1">Slug (auto-generated if blank)</label>
                 <input id="newCollectionSlug" type="text" placeholder="e.g. eid-gift-bundles" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs font-mono focus:ring-2 focus:ring-amber-500 outline-none">
+              </div>
+              <div class="md:col-span-4">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Collection Picture (URL or Upload)</label>
+                <div class="flex items-center gap-2">
+                  <input id="newCollectionImage" type="text" placeholder="https://... or /uploads/products/..." class="flex-1 bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+                  <label class="shrink-0 px-3 py-2.5 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm text-amber-600">upload</span>
+                    <span>Upload</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="uploadCollectionImage(this, 'newCollectionImage')">
+                  </label>
+                </div>
               </div>
               <div class="md:col-span-2">
                 <button type="submit" class="w-full px-4 py-2.5 bg-sunshine hover:bg-sunshine-hover text-cocoa font-bold text-xs rounded-xl shadow-xs border border-sunshine-hover">+ Add Collection</button>
@@ -3732,11 +3743,23 @@
       }
       container.innerHTML = adminCollections.map((c, idx) => `
         <div class="flex items-center justify-between gap-3 bg-slate-50 px-4 py-3 rounded-xl border border-slate-200">
-          <div class="min-w-0">
-            <span class="font-bold text-slate-800 text-xs">${escapeHtml(c.label)}</span>
-            <span class="ml-2 font-mono text-[11px] text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">${escapeHtml(c.slug)}</span>
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-11 h-11 rounded-xl overflow-hidden bg-white border border-slate-200 shrink-0 flex items-center justify-center">
+              ${c.image_url
+                ? `<img src="${escapeHtml(c.image_url)}" alt="${escapeHtml(c.label)}" class="w-full h-full object-cover">`
+                : `<span class="material-symbols-outlined text-lg text-amber-500">collections_bookmark</span>`}
+            </div>
+            <div class="min-w-0">
+              <span class="font-bold text-slate-800 text-xs">${escapeHtml(c.label)}</span>
+              <span class="ml-2 font-mono text-[11px] text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">${escapeHtml(c.slug)}</span>
+            </div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
+            <label class="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-[11px] font-bold cursor-pointer flex items-center gap-1">
+              <span class="material-symbols-outlined text-xs text-amber-600">photo_camera</span>
+              <span>Upload Photo</span>
+              <input type="file" accept="image/*" class="hidden" onchange="uploadCollectionRowImage(this, ${idx})">
+            </label>
             <button type="button" onclick="editAdminCollection(${idx})" class="px-2.5 py-1 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-lg text-[11px] font-bold">Edit</button>
             <button type="button" onclick="removeAdminCollection(${idx})" class="px-2.5 py-1 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded-lg text-[11px] font-bold">Remove</button>
           </div>
@@ -3751,9 +3774,49 @@
       grid.innerHTML = adminCollections.map(c => `
         <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200/70 cursor-pointer text-xs font-semibold text-slate-700 hover:border-amber-400">
           <input type="checkbox" name="prodPlacementSections" value="${escapeHtml(c.slug)}" ${selected.has(c.slug) ? 'checked' : ''} class="w-3.5 h-3.5 rounded text-amber-500">
+          ${c.image_url ? `<img src="${escapeHtml(c.image_url)}" alt="${escapeHtml(c.label)}" class="w-5 h-5 rounded-md object-cover shrink-0">` : ''}
           <span>${escapeHtml(c.label)}</span>
         </label>
       `).join('');
+    }
+
+    async function uploadMediaFile(inputEl) {
+      if (!inputEl.files || !inputEl.files[0]) return null;
+      const formData = new FormData();
+      formData.append('file', inputEl.files[0]);
+      try {
+        const res = await fetch('/api/v1/products/admin/upload-media', {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${authToken}` },
+          body: formData
+        });
+        const data = await res.json();
+        if (data.success && data.file_url) return data.file_url;
+        alert('Upload failed: ' + (data.error || 'Server error'));
+      } catch (err) {
+        alert('Upload request failed.');
+      } finally {
+        inputEl.value = '';
+      }
+      return null;
+    }
+
+    async function uploadCollectionImage(inputEl, targetId) {
+      const url = await uploadMediaFile(inputEl);
+      if (url) {
+        const target = document.getElementById(targetId);
+        if (target) target.value = url;
+      }
+    }
+
+    async function uploadCollectionRowImage(inputEl, idx) {
+      const cur = adminCollections[idx];
+      if (!cur) return;
+      const url = await uploadMediaFile(inputEl);
+      if (url) {
+        adminCollections[idx] = { ...cur, image_url: url };
+        await persistCollections();
+      }
     }
 
     async function persistCollections() {
@@ -3775,6 +3838,7 @@
       e.preventDefault();
       const nameEl = document.getElementById('newCollectionName');
       const slugEl = document.getElementById('newCollectionSlug');
+      const imgEl = document.getElementById('newCollectionImage');
       const label = (nameEl?.value || '').trim();
       if (!label) return;
       const slug = slugifyCollection(slugEl?.value || label);
@@ -3786,9 +3850,11 @@
         alert('A collection with this slug already exists.');
         return;
       }
-      adminCollections.push({ label, slug });
+      const image_url = (imgEl?.value || '').trim();
+      adminCollections.push({ label, slug, image_url });
       if (nameEl) nameEl.value = '';
       if (slugEl) slugEl.value = '';
+      if (imgEl) imgEl.value = '';
       await persistCollections();
     }
 
@@ -3805,7 +3871,9 @@
         alert('Another collection already uses this slug.');
         return;
       }
-      adminCollections[idx] = { label: newLabel.trim(), slug: newSlug };
+      const newImg = prompt('Collection Picture URL (optional):', cur.image_url || '');
+      if (newImg === null) return;
+      adminCollections[idx] = { label: newLabel.trim(), slug: newSlug, image_url: newImg.trim() };
       await persistCollections();
     }
 
