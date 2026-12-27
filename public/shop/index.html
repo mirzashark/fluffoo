@@ -50,6 +50,7 @@
     };
   </script>
   <style>
+    html, body { overflow-x: hidden; max-width: 100%; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @keyframes badgePop {
@@ -83,7 +84,7 @@
 <body class="bg-ivory font-body-md text-cocoa antialiased overflow-x-hidden">
   <!-- Sticky Header -->
   <header class="fixed top-0 left-0 w-full z-50 bg-white/95 backdrop-blur-xl shadow-[0_4px_20px_-2px_rgba(81,53,38,0.06)]">
-    <div class="bg-sunshine py-1 md:py-space-xs px-3 md:px-gutter border-b border-sunshine-hover">
+    <div class="bg-sunshine py-1.5 px-4 border-b border-sunshine-hover">
       <div class="max-w-7xl mx-auto flex items-center justify-center text-center text-[11px] md:text-xs text-cocoa font-bold">
         <p class="w-full flex items-center justify-center gap-1.5 truncate">
           <span class="material-symbols-outlined text-sm text-cocoa shrink-0">auto_awesome</span>
@@ -99,7 +100,7 @@
 
     <div class="h-14 md:h-20 max-w-7xl mx-auto px-4 md:px-6 lg:px-12 flex items-center justify-between gap-2 md:gap-4">
       <div class="flex items-center gap-2 md:gap-3">
-        <button id="mobileMenuBtn" type="button" onclick="openMobileMenu()" aria-label="Open navigation menu" class="md:hidden w-9 h-9 rounded-full bg-butter-light hover:bg-butter text-cocoa flex items-center justify-center transition-colors">
+        <button id="mobileMenuBtn" type="button" onclick="openMobileMenu()" aria-label="Open navigation menu" class="md:hidden min-w-[44px] min-h-[44px] w-11 h-11 rounded-full bg-butter-light hover:bg-butter text-cocoa flex items-center justify-center transition-colors">
           <span class="material-symbols-outlined text-xl">menu</span>
         </button>
         <a class="flex items-center" href="/">
@@ -117,16 +118,16 @@
       </div>
 
       <div class="flex items-center gap-1.5 md:gap-3">
-        <a class="relative flex items-center gap-1 text-charcoal hover:text-pink-accent p-1.5 md:py-1.5 md:px-3 rounded-full transition-colors group cursor-pointer" href="#" onclick="showWishlistToast(event)">
+        <a class="relative flex items-center justify-center gap-1 text-charcoal hover:text-pink-accent min-w-[44px] min-h-[44px] p-2 md:py-1.5 md:px-3 rounded-full transition-colors group cursor-pointer" href="#" onclick="showWishlistToast(event)">
           <span class="material-symbols-outlined text-xl group-hover:scale-110 transition-transform text-pink-accent">favorite</span>
           <span class="hidden lg:inline text-sm font-semibold">Wishlist</span>
-          <span id="headerWishlistCount" class="absolute -top-0.5 right-0 lg:right-auto lg:-top-1 lg:left-5 w-4 h-4 rounded-full bg-pink-accent text-white flex items-center justify-center font-bold text-[10px] shadow-sm">0</span>
+          <span id="headerWishlistCount" class="absolute top-0.5 right-0.5 lg:right-auto lg:-top-1 lg:left-5 w-4 h-4 rounded-full bg-pink-accent text-white flex items-center justify-center font-bold text-[10px] shadow-sm">0</span>
         </a>
         <a class="hidden sm:flex items-center gap-1 text-charcoal hover:text-cocoa py-1.5 px-3 rounded-full transition-colors cursor-pointer" href="/admin" title="Staff &amp; Operations Login">
           <span class="material-symbols-outlined text-xl">person</span>
           <span class="hidden lg:inline text-sm font-semibold">Account</span>
         </a>
-        <a class="flex items-center gap-1.5 md:gap-2 bg-butter hover:bg-sunshine py-1 px-2.5 md:py-1.5 md:px-4 rounded-full text-cocoa transition-[transform,opacity,box-shadow,background-color,border-color] shadow-sm border border-sunshine/50 cursor-pointer" href="#" onclick="openCartDrawer(event)">
+        <a class="flex items-center gap-1.5 md:gap-2 bg-butter hover:bg-sunshine min-h-[44px] py-1.5 px-3 md:py-1.5 md:px-4 rounded-full text-cocoa transition-[transform,opacity,box-shadow,background-color,border-color] shadow-sm border border-sunshine/50 cursor-pointer" href="#" onclick="openCartDrawer(event)">
           <span class="material-symbols-outlined text-lg md:text-xl text-cocoa">shopping_bag</span>
           <div class="flex flex-col text-left">
             <span id="headerCartCount" class="text-[10px] md:text-xs text-charcoal leading-tight font-medium">0 items</span>
@@ -137,11 +138,11 @@
     </div>
 
     <!-- Mobile Search Bar -->
-    <div class="px-4 pb-2 md:hidden">
+    <div class="px-4 pb-2.5 md:hidden">
       <div class="relative flex items-center">
-        <input id="mobileSearchInput" oninput="syncShopSearch(this.value)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); applyShopFilters(); }" class="w-full bg-butter-light border border-butter/60 rounded-full py-1.5 pl-4 pr-10 text-cocoa text-xs placeholder:text-charcoal/70 focus:outline-none focus:bg-white focus:border-sunshine shadow-inner" placeholder="Search plushies, teddy bears..." type="text">
-        <button onclick="applyShopFilters()" aria-label="Search products" class="absolute right-1 w-7 h-7 rounded-full bg-sunshine hover:bg-sunshine-hover text-cocoa flex items-center justify-center transition-colors shadow-sm font-bold active:scale-[0.98]" type="button">
-          <span class="material-symbols-outlined text-sm">search</span>
+        <input id="mobileSearchInput" oninput="syncShopSearch(this.value)" onkeydown="if (event.key === 'Enter') { event.preventDefault(); applyShopFilters(); }" class="w-full h-10 bg-butter-light border border-butter/60 rounded-full pl-4 pr-11 text-cocoa text-xs placeholder:text-charcoal/70 focus:outline-none focus:bg-white focus:border-sunshine shadow-inner" placeholder="Search plushies, teddy bears..." type="text">
+        <button onclick="applyShopFilters()" aria-label="Search products" class="absolute right-0.5 w-9 h-9 rounded-full bg-sunshine hover:bg-sunshine-hover text-cocoa flex items-center justify-center transition-colors shadow-sm font-bold active:scale-[0.98]" type="button">
+          <span class="material-symbols-outlined text-base">search</span>
         </button>
       </div>
     </div>
@@ -297,7 +298,7 @@
 
     <!-- Product Grid -->
     <section class="max-w-7xl mx-auto px-4 md:px-6 lg:px-12">
-      <div id="productGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5 md:gap-6">
+      <div id="productGrid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-6">
         <!-- Populated dynamically -->
         <div class="col-span-full py-16 text-center text-charcoal text-sm font-medium">Fluffing up your cuddle buddies...</div>
       </div>

@@ -237,30 +237,30 @@ function renderCatalogGrid(productsToRender, filterLabel) {
 
     const activePrice = (p.sale_price || p.regular_price).toLocaleString();
     const regularPriceHtml = p.sale_price && p.sale_price < p.regular_price
-      ? `<span class="text-xs md:text-sm text-charcoal/55 line-through">Rs. ${p.regular_price.toLocaleString()}</span>`
+      ? `<span class="text-xs md:text-sm text-charcoal/55 line-through tabular-nums whitespace-nowrap">Rs. ${p.regular_price.toLocaleString()}</span>`
       : '';
 
     return `
-      <div class="product-card card-pop-in group relative hover:z-20 bg-white rounded-2xl md:rounded-3xl p-2.5 md:p-4 shadow-xs hover:-translate-y-2.5 border border-butter/50 hover:border-sunshine hover:shadow-[0_20px_44px_rgba(255,213,42,0.28)] transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] flex flex-col justify-between" style="animation-delay: ${Math.min(idx, 8) * 65}ms" data-category="${cat}">
-        <div>
-          <a href="/product/${p.slug}" class="block relative w-full aspect-[4/5] rounded-xl md:rounded-2xl bg-butter-light/50 overflow-visible mb-2.5 md:mb-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine">
+      <div class="product-card card-pop-in group relative hover:z-20 bg-white rounded-2xl md:rounded-3xl p-2.5 md:p-4 shadow-xs hover:-translate-y-2.5 border border-butter/50 hover:border-sunshine hover:shadow-[0_20px_44px_rgba(255,213,42,0.28)] transition-[transform,box-shadow,border-color] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] flex flex-col justify-between min-w-0" style="animation-delay: ${Math.min(idx, 8) * 65}ms" data-category="${cat}">
+        <div class="min-w-0">
+          <a href="/product/${p.slug}" class="block relative w-full aspect-square md:aspect-[4/5] rounded-xl md:rounded-2xl bg-butter-light/50 overflow-visible mb-2.5 md:mb-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine">
             <img class="w-full h-full object-cover rounded-xl md:rounded-2xl group-hover:scale-110 group-hover:-translate-y-3 group-hover:shadow-[0_20px_38px_rgba(81,53,38,0.22)] transition-[transform,box-shadow] duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]" src="${p.featured_image || ''}" alt="${p.name}" width="400" height="500">
             ${topBadge}
-            <button type="button" data-wishlist-id="${p.id}" aria-label="Save to wishlist" class="absolute top-2 right-2 md:top-3 md:right-3 z-10 w-8 h-8 md:w-9 md:h-9 rounded-full ${isWishlisted(p.id) ? 'bg-pink-accent text-white shadow-sm' : 'bg-white/90 hover:bg-white text-pink-accent'} hover:scale-110 active:scale-[0.98] flex items-center justify-center transition-[transform,background-color,color] duration-200 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine" onclick="event.preventDefault(); event.stopPropagation(); toggleWishlist(this, ${p.id})">
+            <button type="button" data-wishlist-id="${p.id}" aria-label="Save to wishlist" class="absolute top-2 right-2 md:top-3 md:right-3 z-10 w-9 h-9 min-w-[36px] min-h-[36px] rounded-full ${isWishlisted(p.id) ? 'bg-pink-accent text-white shadow-sm' : 'bg-white/90 hover:bg-white text-pink-accent'} hover:scale-110 active:scale-[0.98] flex items-center justify-center transition-[transform,background-color,color] duration-200 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine" onclick="event.preventDefault(); event.stopPropagation(); toggleWishlist(this, ${p.id})">
               <span class="material-symbols-outlined text-base md:text-lg" style="font-variation-settings: 'FILL' ${isWishlisted(p.id) ? 1 : 0};">favorite</span>
             </button>
           </a>
           <span class="block text-[11px] md:text-xs font-semibold text-charcoal/70 mb-0.5 md:mb-1 truncate">${p.category_name || 'Plush Cuddle'}</span>
           <a href="/product/${p.slug}" class="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine rounded">
-            <h3 class="text-sm md:text-base lg:text-[17px] font-display font-bold leading-snug text-cocoa group-hover:text-pink-accent transition-colors line-clamp-2">${p.name}</h3>
+            <h3 class="text-sm md:text-base lg:text-[17px] font-display font-bold leading-snug text-cocoa group-hover:text-pink-accent transition-colors line-clamp-2 min-h-[2.5rem]">${p.name}</h3>
           </a>
         </div>
-        <div class="mt-2.5 md:mt-4 pt-2.5 md:pt-3.5 border-t border-butter/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div class="flex items-baseline sm:flex-col gap-1.5 sm:gap-0">
-            <span class="text-base md:text-lg lg:text-xl font-bold text-cocoa leading-tight">Rs. ${activePrice}</span>
+        <div class="mt-2.5 md:mt-4 pt-2.5 md:pt-3.5 border-t border-butter/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 min-w-0">
+          <div class="flex items-baseline sm:flex-col gap-1.5 sm:gap-0 min-w-0">
+            <span class="text-base md:text-lg lg:text-xl font-bold text-cocoa leading-tight tabular-nums whitespace-nowrap">Rs. ${activePrice}</span>
             ${regularPriceHtml}
           </div>
-          <button type="button" class="w-full sm:w-auto justify-center px-3 md:px-4 py-2 md:py-3 rounded-full bg-sunshine hover:bg-sunshine-hover text-cocoa font-bold text-xs md:text-sm flex items-center gap-1.5 shadow-xs transition-[transform,background-color] duration-200 active:scale-[0.98] border border-sunshine-hover/70 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine" onclick="addToBagById(${p.id})">
+          <button type="button" class="w-full sm:w-auto justify-center min-h-[44px] py-2.5 px-3 md:py-3 md:px-4 rounded-full bg-sunshine hover:bg-sunshine-hover text-cocoa font-bold text-xs md:text-sm flex items-center gap-1.5 shadow-xs transition-[transform,background-color] duration-200 active:scale-[0.98] border border-sunshine-hover/70 shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sunshine" onclick="addToBagById(${p.id})">
             <span class="material-symbols-outlined text-sm md:text-base">add_shopping_cart</span>
             <span>Add to Bag</span>
           </button>
