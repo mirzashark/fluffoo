@@ -661,8 +661,8 @@
 <h2 class="font-headline-lg text-2xl md:text-3xl lg:text-4xl text-cocoa font-bold">The Cuddle Moments Gallery</h2>
 <p class="font-body-md text-sm md:text-base text-charcoal mt-1">Tag <span class="font-bold text-pink-accent">#FluffooCuddles</span> on Instagram &amp; TikTok to be featured</p>
 </div>
-<a class="inline-flex items-center gap-2 font-label-lg text-sm text-cocoa hover:text-pink-accent font-bold transition-colors" href="https://instagram.com" target="_blank">
-<span>Follow @Fluffoo.pk</span>
+<a id="igFollowLink" class="inline-flex items-center gap-2 font-label-lg text-sm text-cocoa hover:text-pink-accent font-bold transition-colors" href="https://instagram.com" target="_blank" rel="noopener noreferrer">
+<span id="igFollowText">Follow @Fluffoo.pk</span>
 <span class="material-symbols-outlined text-base">open_in_new</span>
 </a>
 </div>
@@ -1035,6 +1035,14 @@
         const data = await res.json();
         if (!data || !data.success || !data.settings) return;
         const settings = data.settings;
+        const igHandle = (settings.instagram_handle || '').replace(/^@+/, '').trim();
+        const igProfileUrl = igHandle ? `https://instagram.com/${encodeURIComponent(igHandle)}` : 'https://instagram.com';
+        if (igHandle) {
+          const igLink = document.getElementById('igFollowLink');
+          const igText = document.getElementById('igFollowText');
+          if (igLink) igLink.href = igProfileUrl;
+          if (igText) igText.textContent = `Follow @${igHandle}`;
+        }
 
         if (settings.cuddle_moments_gallery) {
           try {
@@ -1042,12 +1050,15 @@
             const track = document.getElementById('cuddleMomentsTrack');
             if (track && Array.isArray(items) && items.length > 0) {
               const doubled = items.concat(items);
-              track.innerHTML = doubled.map(item => `
-                <div class="relative w-56 sm:w-64 md:w-72 aspect-square rounded-2xl overflow-hidden group shadow-sm shrink-0">
+              track.innerHTML = doubled.map(item => {
+                const postUrl = item.post_url && /^https?:\/\//i.test(item.post_url) ? item.post_url : igProfileUrl;
+                return `
+                <a href="${esc(postUrl)}" target="_blank" rel="noopener noreferrer" class="block relative w-56 sm:w-64 md:w-72 aspect-square rounded-2xl overflow-hidden group shadow-sm shrink-0">
                   <img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" alt="${esc(item.caption || 'Fluffoo Cuddle Moment')}" src="${esc(item.image_url)}" width="400" height="400">
                   ${item.caption ? `<div class="absolute inset-0 bg-gradient-to-t from-cocoa/80 via-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-4"><span class="text-white font-label-sm text-xs font-semibold">${esc(item.caption)}</span></div>` : ''}
-                </div>
-              `).join('');
+                </a>
+              `;
+              }).join('');
             }
           } catch (e) {}
         }

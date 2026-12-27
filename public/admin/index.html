@@ -528,8 +528,32 @@
               <h3 class="font-display font-bold text-base text-slate-800">Cuddle Moments Gallery</h3>
               <p class="text-xs text-slate-500">Manage the auto-scrolling lifestyle photos &amp; captions shown on the storefront.</p>
             </div>
+            <!-- Instagram Direct Connect Bar -->
+            <div class="bg-gradient-to-r from-rose-50 via-amber-50 to-butter-light/60 p-4 rounded-xl border border-rose-200/80 space-y-2.5">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-xs font-bold text-cocoa flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-sm text-pink-accent">photo_camera</span>
+                  Instagram Direct Connect
+                </span>
+                <span id="igSyncStatus" class="text-[11px] font-semibold text-slate-600"></span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+                <div class="md:col-span-4">
+                  <input id="igHandleInput" type="text" placeholder="fluffoo.pk" class="w-full bg-white border border-rose-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-pink-accent outline-none">
+                </div>
+                <div class="md:col-span-5">
+                  <input id="igAccessTokenInput" type="password" placeholder="Paste Instagram Graph API Access Token" class="w-full bg-white border border-rose-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-pink-accent outline-none">
+                </div>
+                <div class="md:col-span-3">
+                  <button type="button" onclick="syncInstagramGallery()" class="w-full px-4 py-2.5 bg-pink-accent hover:bg-pink-accent/90 text-white font-bold text-xs rounded-xl shadow-xs flex items-center justify-center gap-1.5">
+                    <span class="material-symbols-outlined text-sm">sync</span>
+                    <span>Sync from Instagram</span>
+                  </button>
+                </div>
+              </div>
+            </div>
             <form onsubmit="handleAddGalleryMoment(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 items-end">
-              <div class="md:col-span-5">
+              <div class="md:col-span-4">
                 <label class="block text-xs font-bold text-slate-700 mb-1">Photo URL or Upload *</label>
                 <div class="flex items-center gap-2">
                   <input id="newMomentImage" type="text" required placeholder="https://... or /uploads/products/..." class="flex-1 bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
@@ -540,9 +564,13 @@
                   </label>
                 </div>
               </div>
-              <div class="md:col-span-5">
+              <div class="md:col-span-3">
                 <label class="block text-xs font-bold text-slate-700 mb-1">Caption *</label>
                 <input id="newMomentCaption" type="text" required placeholder="e.g. @anaya_decor • Lahore" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+              </div>
+              <div class="md:col-span-3">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Instagram Post Link</label>
+                <input id="newMomentPostUrl" type="url" placeholder="https://instagram.com/p/... (optional)" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
               </div>
               <div class="md:col-span-2">
                 <button type="submit" class="w-full px-4 py-2.5 bg-sunshine hover:bg-sunshine-hover text-cocoa font-bold text-xs rounded-xl shadow-xs border border-sunshine-hover">+ Add Photo</button>
@@ -4059,7 +4087,10 @@
           <div class="flex items-center gap-3 min-w-0">
             <img src="${escapeHtml(m.image_url)}" alt="${escapeHtml(m.caption)}" class="w-12 h-12 rounded-xl object-cover bg-white border border-slate-200 shrink-0">
             <div class="min-w-0">
-              <div class="font-bold text-slate-800 text-xs truncate">${escapeHtml(m.caption)}</div>
+              <div class="font-bold text-slate-800 text-xs truncate flex items-center gap-1.5">
+                <span>${escapeHtml(m.caption)}</span>
+                ${m.post_url ? `<a href="${escapeHtml(m.post_url)}" target="_blank" rel="noopener noreferrer" title="Open Instagram Post" class="text-pink-accent hover:underline inline-flex items-center"><span class="material-symbols-outlined text-sm">open_in_new</span></a>` : ''}
+              </div>
               <div class="text-[11px] text-slate-400 truncate max-w-md">${escapeHtml(m.image_url)}</div>
             </div>
           </div>
@@ -4076,16 +4107,51 @@
       `).join('');
     }
 
+    async function syncInstagramGallery() {
+      const handleEl = document.getElementById('igHandleInput');
+      const tokenEl = document.getElementById('igAccessTokenInput');
+      const statusEl = document.getElementById('igSyncStatus');
+      const handle = (handleEl?.value || '').trim().replace(/^@+/, '');
+      const access_token = (tokenEl?.value || '').trim();
+      if (!handle || !access_token) {
+        if (statusEl) statusEl.textContent = 'Enter both Instagram handle and Graph API token.';
+        return;
+      }
+      if (statusEl) statusEl.textContent = 'Syncing from Instagram...';
+      try {
+        const res = await fetch('/api/v1/settings/admin/instagram-sync', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+          body: JSON.stringify({ handle, access_token })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          if (statusEl) statusEl.textContent = 'Sync failed: ' + (data.error || 'Unknown error');
+          return;
+        }
+        if (Array.isArray(data.items) && data.items.length) {
+          adminGalleryMoments = data.items;
+          renderGalleryMomentsAdminList();
+        }
+        if (statusEl) statusEl.textContent = `Synced ${data.items?.length || 0} post(s) from @${handle}!`;
+      } catch (err) {
+        if (statusEl) statusEl.textContent = 'Sync request failed.';
+      }
+    }
+
     async function handleAddGalleryMoment(e) {
       e.preventDefault();
       const imgEl = document.getElementById('newMomentImage');
       const capEl = document.getElementById('newMomentCaption');
+      const postUrlEl = document.getElementById('newMomentPostUrl');
       const image_url = (imgEl?.value || '').trim();
       const caption = (capEl?.value || '').trim();
+      const post_url = (postUrlEl?.value || '').trim();
       if (!image_url || !caption) return;
-      adminGalleryMoments.push({ image_url, caption });
+      adminGalleryMoments.push({ image_url, caption, ...(post_url ? { post_url } : {}) });
       if (imgEl) imgEl.value = '';
       if (capEl) capEl.value = '';
+      if (postUrlEl) postUrlEl.value = '';
       renderGalleryMomentsAdminList();
       await persistSettingKey('cuddle_moments_gallery', adminGalleryMoments);
     }
@@ -4250,6 +4316,8 @@
         const data = await res.json();
         if (!data.success) return;
         const s = data.settings;
+        const igHandleEl = document.getElementById('igHandleInput');
+        if (igHandleEl && s.instagram_handle) igHandleEl.value = s.instagram_handle;
         document.getElementById('settingWhatsapp').value = s.business_whatsapp || '';
         document.getElementById('settingBankName').value = s.bank_name || '';
         document.getElementById('settingAccountTitle').value = s.bank_account_title || '';
