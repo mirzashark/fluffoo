@@ -580,11 +580,11 @@ function populateBankInstructions() {
       <div class="grid grid-cols-2 gap-2 text-cocoa">
         <div><span class="text-charcoal block text-[10px]">Title:</span><strong>${storeSettings.bank_account_title || 'Fluffoo Cuddles (Pvt) Ltd'}</strong></div>
         <div><span class="text-charcoal block text-[10px]">Account #:</span><strong>${storeSettings.bank_account_number || '02010108992341'}</strong></div>
-        <div class="col-span-2"><span class="text-charcoal block text-[10px]">IBAN:</span><strong class="font-mono">${storeSettings.bank_iban || 'PK65MEZN0002010108992341'}</strong></div>
+        <div class="col-span-2"><span class="text-charcoal block text-[10px]">IBAN:</span><strong class="font-mono">${storeSettings.bank_iban || 'PK85JCMA3004923136854006'}</strong></div>
       </div>
       <div class="border-t border-butter/60 pt-2 flex justify-between items-center text-cocoa font-semibold">
         <span>EasyPaisa / JazzCash:</span>
-        <strong class="text-pink-accent font-bold">${storeSettings.easypaisa_number || '0300-1234567'}</strong>
+        <strong class="text-pink-accent font-bold">${storeSettings.easypaisa_number || '+923402273956'}</strong>
       </div>
     </div>
   `;

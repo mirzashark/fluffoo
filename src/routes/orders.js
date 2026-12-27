@@ -2,6 +2,12 @@ import express from 'express';
 import crypto from 'crypto';
 import db from '../db/database.js';
 import { authenticateToken, requireStaffRole, optionalAuth } from '../middleware/auth.js';
+import { getBaseUrl } from '../services/seo.js';
+import {
+  notifyOrderPlaced,
+  notifyOrderStatusChanged,
+  notifyLowStock
+} from '../services/email.js';
 
 const router = express.Router();
 
@@ -109,6 +115,19 @@ router.post('/', optionalAuth, (req, res) => {
       const lineTotal = unitPrice * item.quantity;
       subtotal += lineTotal;
 
+      let firstGalleryImage = null;
+      if (product.images) {
+        try {
+          const parsedImages = Array.isArray(product.images) ? product.images : JSON.parse(product.images);
+          if (Array.isArray(parsedImages) && parsedImages.length > 0) {
+            firstGalleryImage = parsedImages[0];
+          }
+        } catch {
+          // ignore malformed JSON
+        }
+      }
+      const resolvedImage = variation?.image_url || product.featured_image || firstGalleryImage || null;
+
       validatedItems.push({
         product,
         variation,
@@ -118,7 +137,8 @@ router.post('/', optionalAuth, (req, res) => {
         unit_price: unitPrice,
         quantity: item.quantity,
         line_total: lineTotal,
-        image_url: variation?.image_url || product.featured_image
+        image_url: resolvedImage,
+        product_image: resolvedImage
       });
     }
 
@@ -181,6 +201,8 @@ router.post('/', optionalAuth, (req, res) => {
         ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `);
 
+      const lowStockItems = [];
+
       for (const vi of validatedItems) {
         itemStmt.run(
           orderId, vi.product.id, vi.variation?.id || null,
@@ -192,6 +214,7 @@ router.post('/', optionalAuth, (req, res) => {
         if (vi.variation) {
           const prev = vi.variation.stock_quantity;
           const next = prev - vi.quantity;
+          const threshold = vi.variation.low_stock_threshold ?? vi.product.low_stock_threshold ?? 5;
           const status = next <= 0 ? 'out_of_stock' : 'in_stock';
           db.prepare('UPDATE product_variations SET stock_quantity = ?, stock_status = ? WHERE id = ?').run(next, status, vi.variation.id);
 
@@ -199,16 +222,37 @@ router.post('/', optionalAuth, (req, res) => {
             INSERT INTO inventory_logs (product_id, variation_id, change_type, delta, previous_stock, new_stock, reason)
             VALUES (?, ?, 'order_placed', ?, ?, ?, ?)
           `).run(vi.product.id, vi.variation.id, -vi.quantity, prev, next, `Order #${orderNumber}`);
+
+          if (next <= threshold) {
+            lowStockItems.push({
+              product_name: vi.product_name,
+              variation_name: vi.variation_name,
+              sku: vi.sku,
+              new_stock: next,
+              threshold
+            });
+          }
         } else {
           const prev = vi.product.stock_quantity;
           const next = prev - vi.quantity;
-          const status = next <= 0 ? 'out_of_stock' : (next <= vi.product.low_stock_threshold ? 'low_stock' : 'in_stock');
+          const threshold = vi.product.low_stock_threshold ?? 5;
+          const status = next <= 0 ? 'out_of_stock' : (next <= threshold ? 'low_stock' : 'in_stock');
           db.prepare('UPDATE products SET stock_quantity = ?, stock_status = ? WHERE id = ?').run(next, status, vi.product.id);
 
           db.prepare(`
             INSERT INTO inventory_logs (product_id, change_type, delta, previous_stock, new_stock, reason)
             VALUES (?, 'order_placed', ?, ?, ?, ?)
           `).run(vi.product.id, -vi.quantity, prev, next, `Order #${orderNumber}`);
+
+          if (next <= threshold) {
+            lowStockItems.push({
+              product_name: vi.product_name,
+              variation_name: null,
+              sku: vi.sku,
+              new_stock: next,
+              threshold
+            });
+          }
         }
       }
 
@@ -225,9 +269,38 @@ router.post('/', optionalAuth, (req, res) => {
 
       db.exec('COMMIT;');
 
+      const baseUrl = getBaseUrl(req);
+      notifyOrderPlaced(
+        {
+          id: orderId,
+          order_number: orderNumber,
+          customer_name,
+          customer_phone,
+          customer_email: customer_email || null,
+          delivery_address,
+          city,
+          area,
+          order_notes: order_notes || null,
+          subtotal,
+          discount_amount: discountAmount,
+          delivery_charge: actualDeliveryCharge,
+          total_payable: totalPayable,
+          coupon_code: appliedCoupon?.code || null,
+          payment_method,
+          payment_status: paymentStatus,
+          order_status: orderStatus
+        },
+        validatedItems,
+        baseUrl
+      ).catch((err) => console.error('[Email] notifyOrderPlaced error:', err));
+
+      if (lowStockItems.length > 0) {
+        notifyLowStock(lowStockItems).catch((err) => console.error('[Email] notifyLowStock error:', err));
+      }
+
       // WhatsApp business message draft
       const bizPhoneSetting = db.prepare("SELECT value FROM site_settings WHERE key = 'business_whatsapp'").get();
-      const bizPhone = bizPhoneSetting?.value || '+923001234567';
+      const bizPhone = bizPhoneSetting?.value || '+923402273956';
 
       const whatsappText = `*Fluffoo New Order Notification*\n` +
         `Order Number: *${orderNumber}*\n` +
@@ -533,6 +606,18 @@ router.put('/admin/:id/status', authenticateToken, requireStaffRole('order_manag
       }
 
       db.exec('COMMIT;');
+
+      if (newStatus !== currentOrder.order_status) {
+        notifyOrderStatusChanged(
+          currentOrder,
+          newStatus,
+          tracking_number || currentOrder.tracking_number,
+          courierName || currentOrder.courier_name,
+          customer_notes || comment || '',
+          getBaseUrl(req)
+        ).catch((err) => console.error('[Email] notifyOrderStatusChanged error:', err));
+      }
+
       res.json({ success: true, message: 'Order status updated successfully' });
     } catch (err) {
       db.exec('ROLLBACK;');

@@ -4,6 +4,8 @@ import fs from 'fs';
 import db from '../db/database.js';
 import { uploadPaymentProof } from '../middleware/upload.js';
 import { authenticateToken, requireStaffRole } from '../middleware/auth.js';
+import { getBaseUrl } from '../services/seo.js';
+import { notifyPaymentProofUploaded, notifyPaymentVerified } from '../services/email.js';
 
 const router = express.Router();
 
@@ -20,7 +22,7 @@ router.post('/proof', uploadPaymentProof.single('proof_file'), (req, res) => {
       return res.status(400).json({ success: false, error: 'Proof file (.jpg, .jpeg, .png, or .pdf) is required.' });
     }
 
-    const order = db.prepare('SELECT id, customer_name, customer_phone, total_payable, payment_status FROM orders WHERE UPPER(order_number) = UPPER(?)').get(order_number.trim());
+    const order = db.prepare('SELECT id, order_number, customer_name, customer_phone, total_payable, payment_status FROM orders WHERE UPPER(order_number) = UPPER(?)').get(order_number.trim());
     if (!order) {
       // Remove uploaded file if order doesn't exist
       fs.unlinkSync(req.file.path);
@@ -76,8 +78,13 @@ router.post('/proof', uploadPaymentProof.single('proof_file'), (req, res) => {
     // Set order payment status to pending_verification (per SRS § 5.2: upload NEVER marks as paid)
     db.prepare("UPDATE orders SET payment_status = 'pending_verification', updated_at = CURRENT_TIMESTAMP WHERE id = ?").run(order.id);
 
+    notifyPaymentProofUploaded(order, {
+      payment_service: payment_service || 'Bank Transfer',
+      transaction_ref: transaction_ref || null
+    }).catch((err) => console.error('[Email] notifyPaymentProofUploaded error:', err));
+
     // Build WhatsApp message for submission
-    const bizPhone = db.prepare("SELECT value FROM site_settings WHERE key = 'business_whatsapp'").get()?.value || '+923001234567';
+    const bizPhone = db.prepare("SELECT value FROM site_settings WHERE key = 'business_whatsapp'").get()?.value || '+923402273956';
     const waText = `*Fluffoo Payment Proof Submitted*\n` +
       `Order: *${order_number}*\n` +
       `Customer: ${order.customer_name}\n` +
@@ -219,6 +226,11 @@ router.post('/admin/verify/:orderId', authenticateToken, requireStaffRole('payme
       }
 
       db.exec('COMMIT;');
+
+      notifyPaymentVerified(order, action, reason || '', getBaseUrl(req)).catch((err) =>
+        console.error('[Email] notifyPaymentVerified error:', err)
+      );
+
       res.json({
         success: true,
         message: action === 'approve' ? 'Payment successfully approved!' : 'Payment marked as rejected with reason.'

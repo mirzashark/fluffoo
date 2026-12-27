@@ -334,8 +334,8 @@ export function runSeed() {
     VALUES (?, ?, ?)
   `);
   insertSetting.run('site_name', 'Fluffoo', 'Store brand name');
-  insertSetting.run('business_phone', '+92 300 1234567', 'Customer support call line');
-  insertSetting.run('business_whatsapp', '+923001234567', 'Official WhatsApp Business Number');
+  insertSetting.run('business_phone', '+92 340 2273956', 'Customer support call line');
+  insertSetting.run('business_whatsapp', '+923402273956', 'Official WhatsApp Business Number');
   insertSetting.run('business_email', 'cuddles@fluffoo.pk', 'Official business email');
   insertSetting.run('free_shipping_threshold', '3500', 'Minimum order for free nationwide shipping in PKR');
   insertSetting.run('standard_delivery_fee', '250', 'Default delivery fee in PKR');
@@ -343,7 +343,7 @@ export function runSeed() {
   insertSetting.run('bank_name', 'Meezan Bank Limited', 'Primary bank for manual online transfers');
   insertSetting.run('bank_account_title', 'Fluffoo Cuddles (Pvt) Ltd', 'Bank account holder title');
   insertSetting.run('bank_account_number', '02010108992341', 'Bank account number');
-  insertSetting.run('bank_iban', 'PK65MEZN0002010108992341', 'IBAN for Interbank funds transfer');
+  insertSetting.run('bank_iban', 'PK85JCMA3004923136854006', 'IBAN for Interbank funds transfer');
   insertSetting.run('easypaisa_title', 'Fluffoo Official', 'EasyPaisa account title');
   insertSetting.run('easypaisa_number', '03001234567', 'EasyPaisa wallet number');
   insertSetting.run('jazzcash_title', 'Fluffoo Official', 'JazzCash account title');
