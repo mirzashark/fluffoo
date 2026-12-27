@@ -177,6 +177,18 @@ app.get(['/shop', '/shop/'], (req, res) => {
   res.sendFile(path.join(publicPath, 'shop', 'index.html'));
 });
 
+app.get(['/new-arrivals', '/new-arrivals/'], (req, res) => {
+  res.sendFile(path.join(publicPath, 'new-arrivals', 'index.html'));
+});
+
+app.get(['/categories', '/categories/'], (req, res) => {
+  res.sendFile(path.join(publicPath, 'categories', 'index.html'));
+});
+
+app.get(['/collections', '/collections/'], (req, res) => {
+  res.sendFile(path.join(publicPath, 'collections', 'index.html'));
+});
+
 app.get('/admin', (req, res) => {
   res.sendFile(path.join(publicPath, 'admin', 'index.html'));
 });

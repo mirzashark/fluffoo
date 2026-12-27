@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fluffoo Collections — Curated Plushie Sets | Fluffoo.pk</title>
+  <meta name="description" content="Explore curated Fluffoo plushie collections: Soft Plush & Gifts, For Kids, For Her & Him, New Arrivals, Baby Sleepies, Bunny Cuddlers, and Giant Bears.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "sunshine": "#FFD52A",
+            "sunshine-hover": "#FFC928",
+            "butter": "#FFF0A8",
+            "butter-light": "#FFF7D9",
+            "cocoa": "#513526",
+            "charcoal": "#65564E",
+            "pink-accent": "#FF3D79",
+            "pink-light": "#FFE0E9",
+            "ivory": "#FFFDF5"
+          },
+          fontFamily: {
+            "display": ["Quicksand", "sans-serif"],
+            "body-md": ["Plus Jakarta Sans", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body { overflow-x: clip; max-width: 100%; }
+    @keyframes floatPlush { 0%,100%{transform:translateY(0px) rotate(0deg);} 50%{transform:translateY(-12px) rotate(1.5deg);} }
+    .animate-float-plush { animation: floatPlush 3.6s ease-in-out infinite; will-change: transform; }
+    @keyframes btnSheenSweep { 0%{transform:translateX(-140%) skewX(-20deg);} 35%,100%{transform:translateX(260%) skewX(-20deg);} }
+    .btn-sheen { position:relative; overflow:hidden; }
+    .btn-sheen::after { content:''; position:absolute; inset:0; width:45%; background:linear-gradient(90deg,transparent,rgba(255,255,255,0.55),transparent); animation:btnSheenSweep 3.4s cubic-bezier(0.22,1,0.36,1) infinite; pointer-events:none; }
+  </style>
+</head>
+<body class="bg-ivory font-body-md text-cocoa antialiased overflow-x-clip">
+  <header class="fixed top-0 left-0 w-full z-50 bg-white/95 backdrop-blur-xl shadow-[0_4px_20px_-2px_rgba(81,53,38,0.06)]">
+    <div class="bg-sunshine py-1.5 px-4 border-b border-sunshine-hover">
+      <div class="max-w-7xl mx-auto flex items-center justify-center text-center text-[11px] md:text-xs text-cocoa font-bold">
+        <p class="w-full flex items-center justify-center gap-1.5 truncate"><span class="material-symbols-outlined text-sm shrink-0">auto_awesome</span><span class="truncate">Free Delivery across Pakistan on Rs. 3,500+</span></p>
+      </div>
+    </div>
+    <div class="h-14 md:h-20 max-w-7xl mx-auto px-4 md:px-6 lg:px-12 flex items-center justify-between gap-2 md:gap-4">
+      <div class="flex items-center gap-2 md:gap-3">
+        <button type="button" onclick="openMobileMenu()" aria-label="Open navigation menu" class="md:hidden min-w-[44px] min-h-[44px] rounded-full bg-butter-light hover:bg-butter text-cocoa flex items-center justify-center"><span class="material-symbols-outlined text-xl">menu</span></button>
+        <a href="/"><img alt="Fluffoo - Cuddles Forever" class="h-10 md:h-14 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7oNymXvF4WfB5mKNwSsu_LTdrbvCWc4xvkwznr3v97v6fxSr4dAnBWBTV7uthM4VVS4LuVKCdboz5s2GIyH9O9M_3Wfclp2PHULVM2WQ5ZSWVjCRTlOKvBK_CU_Yf0Dh7mKwWMPLBvb5607fPwzk_OiCwa6Y2XM8ez33SYeOx--kAwI5zPc0dRibqMVqQSgiIca_S0MlO2QaBp1Yk4snFNi_ZCXWtzyzx6ajQATFPorwsgFcfFjou" width="400" height="400"></a>
+      </div>
+      <div class="flex items-center gap-2">
+        <a class="relative flex items-center justify-center gap-1 text-charcoal hover:text-pink-accent min-w-[44px] min-h-[44px] p-1.5 md:px-3 rounded-full" href="#" onclick="showWishlistToast(event)">
+          <span class="material-symbols-outlined text-xl text-pink-accent">favorite</span>
+          <span id="headerWishlistCount" class="absolute top-0.5 right-0.5 w-4 h-4 rounded-full bg-pink-accent text-white flex items-center justify-center font-bold text-[10px]">0</span>
+        </a>
+        <a class="flex items-center gap-1.5 bg-butter hover:bg-sunshine min-h-[44px] py-1 px-3 md:px-4 rounded-full text-cocoa shadow-sm border border-sunshine/50" href="#" onclick="openCartDrawer(event)">
+          <span class="material-symbols-outlined text-lg md:text-xl">shopping_bag</span>
+          <div class="flex flex-col text-left">
+            <span id="headerCartCount" class="text-[10px] md:text-xs text-charcoal leading-tight font-medium">0 items</span>
+            <span id="headerCartTotal" class="text-xs md:text-sm font-bold text-cocoa leading-tight">Rs. 0</span>
+          </div>
+        </a>
+      </div>
+    </div>
+    <div class="bg-white border-t border-butter/40 hidden md:block">
+      <div class="max-w-7xl mx-auto px-6 lg:px-12">
+        <nav class="flex items-center justify-between gap-2 py-2 overflow-x-auto text-sm">
+          <a class="px-4 py-1.5 text-charcoal hover:text-cocoa hover:bg-butter-light font-semibold whitespace-nowrap rounded-full" href="/">Home</a>
+          <a class="px-4 py-1.5 text-charcoal hover:text-cocoa hover:bg-butter-light font-semibold whitespace-nowrap rounded-full" href="/shop">Shop All</a>
+          <a class="px-4 py-1.5 text-charcoal hover:text-cocoa hover:bg-butter-light font-semibold whitespace-nowrap rounded-full" href="/categories">Categories</a>
+          <a aria-current="page" class="px-4 py-1.5 whitespace-nowrap bg-sunshine text-cocoa font-bold rounded-full shadow-sm flex items-center gap-1.5" href="/collections"><span>Collections</span><span class="w-1.5 h-1.5 rounded-full bg-pink-accent inline-block"></span></a>
+          <a class="px-4 py-1.5 text-charcoal hover:text-cocoa hover:bg-butter-light font-semibold whitespace-nowrap rounded-full" href="/new-arrivals">New Arrivals</a>
+          <a class="px-4 py-1.5 text-charcoal hover:text-cocoa hover:bg-butter-light font-semibold whitespace-nowrap rounded-full" href="/shop?category=sale">On Sale</a>
+          <a class="px-4 py-1.5 text-charcoal hover:text-cocoa hover:bg-butter-light font-semibold whitespace-nowrap rounded-full" href="/track">Track Order</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <div id="mobileNavBackdrop" onclick="closeMobileMenu()" class="hidden fixed inset-0 bg-cocoa/40 backdrop-blur-xs z-50 md:hidden"></div>
+  <aside id="mobileNavDrawer" class="fixed top-0 left-0 h-full w-72 max-w-[85vw] bg-ivory shadow-2xl z-50 transform -translate-x-full transition-transform duration-300 flex flex-col border-r border-butter md:hidden">
+    <div class="p-4 bg-white border-b border-butter flex items-center justify-between">
+      <span class="font-display text-xl font-bold text-cocoa">Fluffoo<span class="text-pink-accent">.</span> Menu</span>
+      <button type="button" onclick="closeMobileMenu()" class="w-9 h-9 rounded-full bg-butter-light flex items-center justify-center font-bold">✕</button>
+    </div>
+    <nav class="flex-1 overflow-y-auto p-4 flex flex-col gap-1.5 text-sm font-semibold text-cocoa">
+      <a href="/" class="px-4 py-3 rounded-2xl hover:bg-butter-light">Home</a>
+      <a href="/shop" class="px-4 py-3 rounded-2xl hover:bg-butter-light">Shop All</a>
+      <a href="/categories" class="px-4 py-3 rounded-2xl hover:bg-butter-light">Categories</a>
+      <a href="/collections" class="px-4 py-3 rounded-2xl bg-sunshine/60 font-bold">Collections</a>
+      <a href="/new-arrivals" class="px-4 py-3 rounded-2xl hover:bg-butter-light">New Arrivals</a>
+      <a href="/track" class="px-4 py-3 rounded-2xl hover:bg-butter-light">Track Order</a>
+    </nav>
+  </aside>
+
+  <main class="w-full pt-24 md:pt-36 pb-16 bg-ivory min-h-screen">
+    <!-- Awesome Collections Banner -->
+    <section class="w-full bg-gradient-to-br from-[#FFF3E0] via-[#FFF6EA] to-[#FFE4EE] border-b border-pink-accent/15 relative overflow-hidden">
+      <div aria-hidden="true" class="absolute -bottom-24 -right-16 w-96 h-96 rounded-full bg-pink-light/85 blur-2xl pointer-events-none"></div>
+      <div class="max-w-7xl mx-auto px-4 md:px-6 lg:px-12 py-8 md:py-12 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center relative z-10">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 bg-white/95 px-4 py-1.5 rounded-full shadow-xs border border-pink-accent/20">
+            <span class="material-symbols-outlined text-pink-accent text-sm">collections_bookmark</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-cocoa">Curated For Every Moment</span>
+          </div>
+          <h1 class="font-display text-[clamp(1.85rem,6.5vw,2.5rem)] sm:text-5xl font-bold text-cocoa leading-tight">
+            Fluffoo <span class="text-pink-accent">Collections</span>
+          </h1>
+          <p class="text-[14.5px] sm:text-base text-charcoal max-w-xl leading-relaxed">
+            Shop by mood, gifting occasion, or personality—whether it's For Kids, For Her &amp; Him, Baby Sleepies, or Cozy Warmth.
+          </p>
+          <div class="pt-1">
+            <a href="/shop" class="btn-sheen bg-sunshine hover:bg-sunshine-hover text-cocoa font-bold text-sm px-7 min-h-[44px] py-3 rounded-full shadow-md border border-sunshine-hover inline-flex items-center gap-2">
+              <span>Explore All Plushies</span>
+              <span class="material-symbols-outlined text-base">arrow_forward</span>
+            </a>
+          </div>
+        </div>
+        <div class="lg:col-span-5 flex justify-center">
+          <div class="animate-float-plush relative w-full max-w-xs sm:max-w-sm aspect-[4/3] md:aspect-square flex items-center justify-center">
+            <img src="/images/header/2.png" alt="Fluffoo Hoodie Bear Collection" class="w-full h-full object-contain drop-shadow-[0_24px_40px_rgba(81,53,38,0.18)]" width="500" height="500">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="max-w-7xl mx-auto px-4 md:px-6 lg:px-12 pt-8 md:pt-12">
+      <div id="collectionsPageGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
+        <div class="col-span-full py-16 text-center text-charcoal text-sm">Loading collections...</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="w-full bg-butter-light border-t border-butter/60 py-10">
+    <div class="max-w-7xl mx-auto px-6 lg:px-12 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-charcoal">
+      <p>© 2025 Fluffoo.pk (Fluffoo Cuddles Forever). Crafted with love in Pakistan.</p>
+      <div class="flex items-center gap-4 font-semibold">
+        <a href="/shop" class="hover:text-cocoa">Shop All</a>
+        <a href="/categories" class="hover:text-cocoa">Categories</a>
+        <a href="/new-arrivals" class="hover:text-cocoa">New Arrivals</a>
+        <a href="/track" class="hover:text-cocoa">Track Order</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/js/storefront.js"></script>
+  <script>
+    function openMobileMenu() {
+      document.getElementById('mobileNavDrawer')?.classList.remove('-translate-x-full');
+      document.getElementById('mobileNavBackdrop')?.classList.remove('hidden');
+    }
+    function closeMobileMenu() {
+      document.getElementById('mobileNavDrawer')?.classList.add('-translate-x-full');
+      document.getElementById('mobileNavBackdrop')?.classList.add('hidden');
+    }
+    const DEFAULT_COLS = [
+      { label: 'New Arrivals', slug: 'new-arrivals', image_url: '/images/header/4.png' },
+      { label: 'Bestsellers', slug: 'bestsellers', image_url: '/images/header/3.png' },
+      { label: 'Soft Plush & Gifts', slug: 'soft-plush-gifts', image_url: 'https://lh3.googleusercontent.com/aida-public/AB6AXuAVuQZcXYiCYA5NcGyTkLASDhjyZJgE2Q8W8vFori506Xl8DLbAGMHi6Qi8AqZf839I4RUusNNvcFepJSV4NXrKYpbHEg1GBNxZNQHCLLFe2jr9pcqN_bj6GGFhwccBDdF1xbgBxWqI9nHCHhBapCOq2lUk8IouMSCaRUW7GlPO8qMNr_Eom-2WzBXs5Q8Bwy5EoBve-KonyNF1KiXN-NYGIyZdI3gxse7UuCJjC34' },
+      { label: 'For Kids', slug: 'for-kids', image_url: 'https://cdn.shopify.com/s/files/1/0742/8371/2739/files/Carrot-Bunny-Zip-Plushie-25cm.jpg?v=1756917023' },
+      { label: 'For Her & Him', slug: 'for-her-him', image_url: '/images/header/2.png' },
+      { label: 'Baby Sleepies', slug: 'sleepies', image_url: '/images/header/1.jpg' },
+      { label: 'Bunny Cuddlers', slug: 'bunny', image_url: 'https://cdn.shopify.com/s/files/1/0742/8371/2739/files/Strawberry_Bunny_Zip_Plushie.jpg?v=1774963719' },
+      { label: 'Giant Bears', slug: 'giant', image_url: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCyfdXdNMzyKAAa0Bj4UPOAJsHYdok7DXmvm5wym1OhENJ_A-AvGsC1veSFGW8RddOaBxdQY7_JabSZcADxniQNuK159jdGAPXUM-qY00nUq0r00z-COdW0m1iywR76PdnSW49aT2W8gmX01FuyVXSYJwNIACESdCEwP2VqLcxrLF4XKHyEsnBP8rEBDpjwxaLwaRGjXWzxVox6lnlx4AV-TTaZfmWauInGQNzVMpY' }
+    ];
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await fetch('/api/v1/settings');
+        const data = await res.json();
+        let cols = [...DEFAULT_COLS];
+        if (data.success && data.settings && data.settings.storefront_collections) {
+          try {
+            const parsed = JSON.parse(data.settings.storefront_collections);
+            if (Array.isArray(parsed) && parsed.length) cols = parsed;
+          } catch {}
+        }
+        const grid = document.getElementById('collectionsPageGrid');
+        grid.innerHTML = cols.map((c, idx) => {
+          const fallback = DEFAULT_COLS[idx % DEFAULT_COLS.length].image_url;
+          const img = c.image_url || fallback || '/images/header/3.png';
+          const href = c.slug === 'new-arrivals' ? '/new-arrivals' : `/shop?category=${encodeURIComponent(c.slug)}`;
+          return `
+            <a href="${href}" class="group bg-gradient-to-b from-pink-light/55 to-white border border-pink-accent/20 hover:border-pink-accent/60 rounded-3xl p-4 shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-[transform,box-shadow,border-color] duration-300 flex flex-col justify-between">
+              <div>
+                <div class="w-full aspect-[4/3] rounded-2xl bg-pink-light/40 overflow-hidden mb-4">
+                  <img src="${img}" alt="${c.label}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                </div>
+                <h2 class="font-display text-xl font-bold text-cocoa group-hover:text-pink-accent transition-colors">${c.label}</h2>
+              </div>
+              <div class="mt-4 pt-3 border-t border-pink-accent/15 flex items-center justify-between text-xs font-bold text-cocoa group-hover:text-pink-accent">
+                <span>Explore ${c.label}</span>
+                <span class="material-symbols-outlined text-base">arrow_forward</span>
+              </div>
+            </a>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error(err);
+      }
+    });
+  </script>
+</body>
+</html>
