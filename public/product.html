@@ -36,6 +36,7 @@
     /* Styling for rich description embedded infographics & pictures */
     .rich-content img {
       width: 100%;
+      max-width: 100%;
       height: auto;
       border-radius: 1.5rem;
       margin: 1.25rem 0;
@@ -45,32 +46,80 @@
     }
     .rich-content video {
       width: 100%;
+      max-width: 100%;
+      height: auto;
       border-radius: 1.5rem;
       margin: 1.5rem 0;
       box-shadow: 0 6px 24px -4px rgba(81, 53, 38, 0.12);
       border: 2px solid #FFD52A;
       background: #000;
+      display: block;
     }
     .rich-content iframe {
       width: 100%;
+      max-width: 100%;
       aspect-ratio: 16/9;
       border-radius: 1.5rem;
       margin: 1.5rem 0;
       border: 2px solid #FFD52A;
+      display: block;
+    }
+    .rich-content .aspect-video iframe {
+      margin: 0;
+      border: 0;
+    }
+    .rich-content h2 {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #513526;
+      margin: 1.5rem 0 0.75rem;
+      line-height: 1.3;
+    }
+    .rich-content h3 {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #513526;
+      margin: 1.25rem 0 0.5rem;
+      line-height: 1.35;
+    }
+    .rich-content h4 {
+      font-family: 'Quicksand', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #513526;
+      margin: 1rem 0 0.5rem;
+      line-height: 1.4;
     }
     .rich-content p {
       margin-bottom: 1rem;
       line-height: 1.75;
       color: #65564E;
     }
-    .rich-content strong {
+    .rich-content strong, .rich-content b {
       color: #513526;
       font-weight: 700;
+    }
+    .rich-content em, .rich-content i {
+      font-style: italic;
+    }
+    .rich-content u {
+      text-decoration: underline;
     }
     .rich-content ul {
       list-style-type: disc;
       padding-left: 1.5rem;
       margin-bottom: 1rem;
+    }
+    .rich-content ol {
+      list-style-type: decimal;
+      padding-left: 1.5rem;
+      margin-bottom: 1rem;
+    }
+    .rich-content li {
+      margin-bottom: 0.35rem;
+      line-height: 1.65;
     }
   </style>
 </head>
@@ -98,7 +147,7 @@
     <div class="max-w-7xl mx-auto px-6 h-18 py-3 flex items-center justify-between gap-4">
       <div class="flex items-center gap-4">
         <a href="/" class="flex items-center gap-2">
-          <span class="font-display text-3xl font-bold tracking-tight text-cocoa">Fluffoo<span class="text-pink-accent">.</span></span>
+          <img alt="Fluffoo - Cuddles Forever" class="h-10 md:h-14 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB7oNymXvF4WfB5mKNwSsu_LTdrbvCWc4xvkwznr3v97v6fxSr4dAnBWBTV7uthM4VVS4LuVKCdboz5s2GIyH9O9M_3Wfclp2PHULVM2WQ5ZSWVjCRTlOKvBK_CU_Yf0Dh7mKwWMPLBvb5607fPwzk_OiCwa6Y2XM8ez33SYeOx--kAwI5zPc0dRibqMVqQSgiIca_S0MlO2QaBp1Yk4snFNi_ZCXWtzyzx6ajQATFPorwsgFcfFjou" width="400" height="400">
         </a>
       </div>
 
@@ -159,7 +208,11 @@
 
         <!-- Main Display Frame with Zoom & Badges -->
         <div class="relative flex-1 aspect-square bg-white rounded-3xl p-4 shadow-sm border border-butter/80 flex items-center justify-center overflow-hidden group">
-          <img id="mainProductImage" src="" alt="" class="w-full h-full object-contain rounded-2xl transition-transform duration-500 group-hover:scale-105">
+          <img id="mainProductImage" src="" alt="" class="hidden w-full h-full object-contain rounded-2xl transition-transform duration-500 group-hover:scale-105">
+          <div id="mainImagePlaceholder" class="hidden w-full h-full rounded-2xl bg-butter-light/60 border border-dashed border-butter flex flex-col items-center justify-center text-charcoal/50 gap-2">
+            <span class="material-symbols-outlined text-5xl text-sunshine-hover">toys</span>
+            <span class="text-xs font-semibold">No product image available</span>
+          </div>
           
           <!-- Embedded Video Player in Main Frame (Hidden by default until clicked or toggled) -->
           <video id="mainProductVideo" controls class="hidden w-full h-full object-contain rounded-2xl bg-black"></video>
@@ -195,8 +248,8 @@
             Fluffoo Collection
           </span>
           <span class="text-xs text-charcoal font-semibold flex items-center gap-1">
-            <span class="text-sunshine-hover font-bold text-sm">★★★★★</span>
-            <span>4.9 (84 reviews)</span>
+            <span class="material-symbols-outlined text-sm text-emerald-600">verified</span>
+            <span>Handcrafted in Pakistan</span>
           </span>
         </div>
 
@@ -297,7 +350,7 @@
           <span class="material-symbols-outlined text-pink-accent">play_circle</span> Watch in Action
         </h3>
         <div class="relative w-full rounded-3xl overflow-hidden aspect-video bg-black shadow-md border-2 border-sunshine">
-          <video id="dedicatedVideoPlayer" controls class="w-full h-full object-contain"></video>
+          <video id="dedicatedVideoPlayer" controls muted loop playsinline autoplay preload="auto" class="w-full h-full object-contain"></video>
         </div>
       </div>
 
@@ -327,29 +380,15 @@
       <div class="flex items-center justify-between border-b border-butter pb-4">
         <div>
           <span class="text-xs uppercase tracking-wider font-bold text-sunshine-hover">Customer Love</span>
-          <h2 class="font-display text-2xl font-bold text-cocoa mt-0.5">Verified Pakistani Reviews</h2>
+          <h2 class="font-display text-2xl font-bold text-cocoa mt-0.5">Customer Reviews</h2>
         </div>
-        <button onclick="alert('Thank you! Review form is open to verified buyers.')" class="px-4 py-2 rounded-full bg-butter hover:bg-sunshine text-cocoa font-bold text-xs transition-colors border border-sunshine/50">
+        <button onclick="alert('Thank you! Review submissions are open to verified buyers after delivery.')" class="px-4 py-2 rounded-full bg-butter hover:bg-sunshine text-cocoa font-bold text-xs transition-colors border border-sunshine/50">
           Write a Review
         </button>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="p-5 rounded-2xl bg-butter-light/40 border border-butter">
-          <div class="flex items-center gap-1 text-sunshine-hover text-sm mb-2">★★★★★</div>
-          <p class="text-xs text-cocoa italic mb-3">"So much softer in person than on screen! The running legs mechanism is so fun for my toddler. Safe stitching and zero shedding."</p>
-          <div class="text-[11px] font-bold text-cocoa">Zainab T. • Karachi, DHA</div>
-        </div>
-        <div class="p-5 rounded-2xl bg-butter-light/40 border border-butter">
-          <div class="flex items-center gap-1 text-sunshine-hover text-sm mb-2">★★★★★</div>
-          <p class="text-xs text-cocoa italic mb-3">"Ordered as an anniversary surprise in Lahore. Luxury ribbon box and handwritten greeting card made it unforgettable. 10/10 packaging!"</p>
-          <div class="text-[11px] font-bold text-cocoa">Hamza S. • Lahore, Gulberg</div>
-        </div>
-        <div class="p-5 rounded-2xl bg-butter-light/40 border border-butter">
-          <div class="flex items-center gap-1 text-sunshine-hover text-sm mb-2">★★★★★</div>
-          <p class="text-xs text-cocoa italic mb-3">"Cash on Delivery arrived in 2 days in Islamabad. Extra bouncy cloud stuffing that bounces right back after giant hugs."</p>
-          <div class="text-[11px] font-bold text-cocoa">Ayesha N. • Islamabad, F-10</div>
-        </div>
+      <div id="productReviewsList" class="p-6 rounded-2xl bg-butter-light/40 border border-butter text-center text-xs text-charcoal">
+        No customer reviews yet for this item. Be the first verified buyer to share your cuddle experience!
       </div>
     </section>
 
@@ -368,7 +407,7 @@
   <!-- STICKY MOBILE BOTTOM BAR (As shown in screenshot) -->
   <div id="stickyMobileBar" class="md:hidden fixed bottom-0 left-0 w-full bg-white/95 backdrop-blur-md border-t border-butter px-4 py-3 z-30 shadow-lg flex items-center justify-between gap-3">
     <div class="flex items-center gap-2.5 min-w-0">
-      <img id="stickyThumb" src="" alt="" class="w-10 h-10 object-cover rounded-xl border border-butter shrink-0">
+      <img id="stickyThumb" src="" alt="" width="40" height="40" class="w-10 h-10 object-cover rounded-xl border border-butter shrink-0">
       <div class="min-w-0">
         <h4 id="stickyTitle" class="text-xs font-bold text-cocoa truncate">Loading...</h4>
         <span id="stickyPrice" class="text-xs font-bold text-pink-accent">Rs. 0</span>
@@ -639,6 +678,72 @@
       }
     }
 
+    function activateDescriptionVideos(container) {
+      if (!container) return;
+      container.querySelectorAll('video').forEach(v => {
+        v.muted = true;
+        v.defaultMuted = true;
+        v.loop = true;
+        v.playsInline = true;
+        v.autoplay = true;
+        v.setAttribute('muted', '');
+        v.setAttribute('loop', '');
+        v.setAttribute('playsinline', '');
+        v.setAttribute('autoplay', '');
+        v.setAttribute('preload', 'auto');
+        if (!v.getAttribute('src')) {
+          const srcEl = v.querySelector('source');
+          if (srcEl && srcEl.getAttribute('src')) {
+            v.src = srcEl.getAttribute('src');
+          }
+        }
+        const tryPlay = () => v.play().catch(() => {});
+        tryPlay();
+        if (v.readyState < 2) {
+          v.addEventListener('canplay', tryPlay, { once: true });
+        }
+      });
+    }
+
+    function formatRichDescription(html) {
+      if (!html || !String(html).trim()) return '';
+      const str = String(html);
+      const toParagraphs = (text, escape) => {
+        const normalized = text.replace(/\r\n/g, '\n').trim();
+        if (!normalized) return '';
+        return normalized
+          .split(/\n{2,}/)
+          .map(para => {
+            const safe = escape
+              ? para.trim().replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+              : para.trim();
+            return `<p>${safe.replace(/\n/g, '<br>')}</p>`;
+          })
+          .join('');
+      };
+
+      const hasBlockTags = /<(p|div|ul|ol|li|h[1-6]|blockquote|table|section|article|br)\b/i.test(str);
+      if (!hasBlockTags) {
+        return toParagraphs(str, false);
+      }
+
+      const temp = document.createElement('div');
+      temp.innerHTML = str;
+      const nodes = Array.from(temp.childNodes);
+      let changed = false;
+      nodes.forEach(node => {
+        if (node.nodeType === Node.TEXT_NODE && node.nodeValue && node.nodeValue.trim() && /\n/.test(node.nodeValue)) {
+          const wrapper = document.createElement('div');
+          wrapper.innerHTML = toParagraphs(node.nodeValue, true);
+          const frag = document.createDocumentFragment();
+          while (wrapper.firstChild) frag.appendChild(wrapper.firstChild);
+          node.parentNode.replaceChild(frag, node);
+          changed = true;
+        }
+      });
+      return changed ? temp.innerHTML : str;
+    }
+
     function renderPdp() {
       const p = currentProduct;
       document.title = `${p.name} — Fluffoo Cuddles Forever`;
@@ -666,25 +771,53 @@
       }
 
       // Main image & thumbnails
-      const images = p.images && p.images.length ? p.images : [p.featured_image || ''];
+      const rawImages = Array.isArray(p.images) ? p.images.filter(Boolean) : [];
+      const images = rawImages.length ? rawImages : (p.featured_image ? [p.featured_image] : []);
       const mainImg = document.getElementById('mainProductImage');
-      mainImg.src = images[0];
-      document.getElementById('stickyThumb').src = images[0];
-
+      const mainPlaceholder = document.getElementById('mainImagePlaceholder');
+      const stickyThumb = document.getElementById('stickyThumb');
       const thumbsContainer = document.getElementById('galleryThumbnails');
-      thumbsContainer.innerHTML = images.map((img, idx) => `
-        <button onclick="setMainImage('${img}', this)" class="thumbnail-btn w-16 h-16 rounded-2xl overflow-hidden border-2 transition-all p-1 bg-white shrink-0 ${idx === 0 ? 'border-sunshine shadow-xs scale-105' : 'border-butter/60 opacity-80 hover:opacity-100'}">
-          <img src="${img}" class="w-full h-full object-cover rounded-xl" alt="Thumbnail">
-        </button>
-      `).join('');
+
+      if (images.length > 0) {
+        mainImg.src = images[0];
+        mainImg.alt = p.name || '';
+        mainImg.classList.remove('hidden');
+        if (mainPlaceholder) mainPlaceholder.classList.add('hidden');
+        if (stickyThumb) {
+          stickyThumb.src = images[0];
+          stickyThumb.classList.remove('hidden');
+        }
+        thumbsContainer.classList.remove('hidden');
+        thumbsContainer.innerHTML = images.map((img, idx) => `
+          <button onclick="setMainImage('${img}', this)" class="thumbnail-btn w-16 h-16 rounded-2xl overflow-hidden border-2 transition-all p-1 bg-white shrink-0 ${idx === 0 ? 'border-sunshine shadow-xs scale-105' : 'border-butter/60 opacity-80 hover:opacity-100'}">
+            <img src="${img}" class="w-full h-full object-cover rounded-xl" alt="Thumbnail">
+          </button>
+        `).join('');
+      } else {
+        mainImg.removeAttribute('src');
+        mainImg.classList.add('hidden');
+        if (mainPlaceholder) mainPlaceholder.classList.remove('hidden');
+        if (stickyThumb) {
+          stickyThumb.removeAttribute('src');
+          stickyThumb.classList.add('hidden');
+        }
+        thumbsContainer.innerHTML = '';
+        thumbsContainer.classList.add('hidden');
+      }
 
       // Hero Video setup
       if (p.video_url) {
         const trigger = document.getElementById('heroVideoTrigger');
         trigger.classList.remove('hidden');
         const vPlayer = document.getElementById('dedicatedVideoPlayer');
+        vPlayer.muted = true;
+        vPlayer.defaultMuted = true;
+        vPlayer.loop = true;
+        vPlayer.playsInline = true;
+        vPlayer.autoplay = true;
         vPlayer.src = p.video_url;
         document.getElementById('productVideoBlock').classList.remove('hidden');
+        vPlayer.play().catch(() => {});
       }
 
       // Variations rendering (Color & Size)
@@ -706,7 +839,8 @@
 
       // Rich Description Rendering (with pictures and infographics!)
       const richDesc = document.getElementById('productRichDescription');
-      richDesc.innerHTML = p.full_description || `<p>${p.short_description}</p>`;
+      richDesc.innerHTML = formatRichDescription(p.full_description || p.short_description || '');
+      activateDescriptionVideos(richDesc);
 
       // Related Products
       const relGrid = document.getElementById('relatedProductsGrid');
@@ -714,8 +848,10 @@
         relGrid.innerHTML = p.related.map(r => `
           <a href="/product/${r.slug}" class="group bg-white rounded-2xl p-4 shadow-xs hover:shadow-md transition-all border border-butter flex flex-col justify-between">
             <div>
-              <div class="aspect-square rounded-xl bg-butter-light overflow-hidden mb-3">
-                <img src="${r.featured_image}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+              <div class="aspect-square rounded-xl bg-butter-light overflow-hidden mb-3 flex items-center justify-center">
+                ${r.featured_image
+                  ? `<img src="${r.featured_image}" alt="${r.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">`
+                  : `<span class="material-symbols-outlined text-3xl text-sunshine-hover">toys</span>`}
               </div>
               <h4 class="font-bold text-xs text-cocoa line-clamp-1">${r.name}</h4>
             </div>
@@ -729,6 +865,9 @@
     }
 
     function setMainImage(imgUrl, btn) {
+      if (!imgUrl) return;
+      const mainPlaceholder = document.getElementById('mainImagePlaceholder');
+      if (mainPlaceholder) mainPlaceholder.classList.add('hidden');
       document.getElementById('mainProductImage').src = imgUrl;
       document.getElementById('mainProductImage').classList.remove('hidden');
       document.getElementById('mainProductVideo').classList.add('hidden');
