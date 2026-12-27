@@ -236,6 +236,9 @@
         <button onclick="switchTab('collections')" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition-colors text-slate-300" data-tab="collections">
           <span class="material-symbols-outlined text-lg text-amber-400">collections_bookmark</span> Collections
         </button>
+        <button onclick="switchTab('gallery-reviews')" class="nav-item w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition-colors text-slate-300" data-tab="gallery-reviews">
+          <span class="material-symbols-outlined text-lg text-rose-400">photo_library</span> Gallery &amp; Reviews
+        </button>
         <button onclick="switchTab('inventory')" class="nav-item w-full flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-800 transition-colors text-slate-300" data-tab="inventory">
           <span class="flex items-center gap-3"><span class="material-symbols-outlined text-lg text-indigo-400">inventory_2</span> Inventory Alerts</span>
           <span id="navLowStockBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500 text-white">0</span>
@@ -514,6 +517,85 @@
               </div>
             </form>
             <div id="collectionsAdminList" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- ================= 4D. GALLERY & REVIEWS MANAGEMENT ================= -->
+        <div id="tab-gallery-reviews" class="tab-content space-y-6">
+          <!-- Card 1: Cuddle Moments Gallery -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
+            <div>
+              <h3 class="font-display font-bold text-base text-slate-800">Cuddle Moments Gallery</h3>
+              <p class="text-xs text-slate-500">Manage the auto-scrolling lifestyle photos &amp; captions shown on the storefront.</p>
+            </div>
+            <form onsubmit="handleAddGalleryMoment(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 items-end">
+              <div class="md:col-span-5">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Photo URL or Upload *</label>
+                <div class="flex items-center gap-2">
+                  <input id="newMomentImage" type="text" required placeholder="https://... or /uploads/products/..." class="flex-1 bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+                  <label class="shrink-0 px-3 py-2.5 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm text-amber-600">upload</span>
+                    <span>Upload</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="uploadCollectionImage(this, 'newMomentImage')">
+                  </label>
+                </div>
+              </div>
+              <div class="md:col-span-5">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Caption *</label>
+                <input id="newMomentCaption" type="text" required placeholder="e.g. @anaya_decor • Lahore" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+              </div>
+              <div class="md:col-span-2">
+                <button type="submit" class="w-full px-4 py-2.5 bg-sunshine hover:bg-sunshine-hover text-cocoa font-bold text-xs rounded-xl shadow-xs border border-sunshine-hover">+ Add Photo</button>
+              </div>
+            </form>
+            <div id="galleryMomentsAdminList" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Card 2: Customer Reviews & Testimonials -->
+          <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-xs space-y-4">
+            <div>
+              <h3 class="font-display font-bold text-base text-slate-800">Customer Reviews &amp; Testimonials</h3>
+              <p class="text-xs text-slate-500">Add or edit verified customer reviews. Leaving avatar blank auto-generates a creative plush avatar.</p>
+            </div>
+            <form onsubmit="handleAddReview(event)" class="grid grid-cols-1 md:grid-cols-12 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200 items-end">
+              <div class="md:col-span-3">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Customer Name *</label>
+                <input id="newReviewName" type="text" required placeholder="e.g. Ayesha K." class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+              </div>
+              <div class="md:col-span-3">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Location *</label>
+                <input id="newReviewLocation" type="text" required placeholder="e.g. Lahore, Gulberg" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+              </div>
+              <div class="md:col-span-2">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Rating (1–5)</label>
+                <select id="newReviewRating" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+                  <option value="5" selected>5 Stars</option>
+                  <option value="4">4 Stars</option>
+                  <option value="3">3 Stars</option>
+                  <option value="2">2 Stars</option>
+                  <option value="1">1 Star</option>
+                </select>
+              </div>
+              <div class="md:col-span-4">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Avatar Photo (Optional)</label>
+                <div class="flex items-center gap-2">
+                  <input id="newReviewAvatar" type="text" placeholder="Leave blank for creative plush avatar" class="flex-1 bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+                  <label class="shrink-0 px-3 py-2.5 bg-white hover:bg-slate-100 text-slate-700 font-bold text-xs rounded-xl border border-slate-200 cursor-pointer flex items-center gap-1">
+                    <span class="material-symbols-outlined text-sm text-amber-600">upload</span>
+                    <span>Upload</span>
+                    <input type="file" accept="image/*" class="hidden" onchange="uploadCollectionImage(this, 'newReviewAvatar')">
+                  </label>
+                </div>
+              </div>
+              <div class="md:col-span-10">
+                <label class="block text-xs font-bold text-slate-700 mb-1">Review Quote *</label>
+                <input id="newReviewQuote" type="text" required placeholder="Customer review message..." class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
+              </div>
+              <div class="md:col-span-2">
+                <button type="submit" class="w-full px-4 py-2.5 bg-sunshine hover:bg-sunshine-hover text-cocoa font-bold text-xs rounded-xl shadow-xs border border-sunshine-hover">+ Add Review</button>
+              </div>
+            </form>
+            <div id="reviewsAdminList" class="space-y-2.5"></div>
           </div>
         </div>
 
@@ -1524,6 +1606,7 @@
       else if (activeTab === 'products') loadProducts();
       else if (activeTab === 'categories') loadCategoriesAdmin();
       else if (activeTab === 'collections') renderAdminCollectionsList();
+      else if (activeTab === 'gallery-reviews') { renderGalleryMomentsAdminList(); renderReviewsAdminList(); }
       else if (activeTab === 'inventory') loadInventory();
       else if (activeTab === 'logistics') loadLogistics();
       else if (activeTab === 'coupons') loadCoupons();
@@ -3885,10 +3968,283 @@
       await persistCollections();
     }
 
+    const DEFAULT_GALLERY_MOMENTS = [
+      {
+        image_url: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDatm8X0D5lcIjNlJV2qYekem36Bcy5JHnwuNAyjbJOoDj1Z4eSPF4btX7vftvYY-Eeqt3rzQZhixswthI2AVDfKbJDaw63jttUEp1d8vG0rLdujhxobfdoY6R_AdnAEIUo1eBSLZjGmCBMUwRBgIY4DsRezFbBpQjdaUNM138ICAy7l6FSz70f_W6G9-az74teonRG1yJgbIQn1EcYMgFc7jAQy-UQljLVoOgAjV4',
+        caption: '@anaya_decor • Lahore'
+      },
+      {
+        image_url: 'https://lh3.googleusercontent.com/aida-public/AB6AXuCv6MDlybjoL62MBD3M78VT8cYCBKiJsleYAmMqASlisOWk_GMHcZZWruB59jDIixuH0bMkFd_w6gtZgZHVphe7F9V9UTi6vjvdU18JQWTZvpb_CWBXp4tkioYZjHo46G9gBq4IUbCBKwsnOqfVh2nEkSoPlDxWEdv8hBbDaFYs-UvFjrDyrAPWuJmBQdlNgFPnr07HveDfpAK7SNAql_CyYEoycxTusBYh-lS6zVU',
+        caption: '@sara_lifestyle • Karachi'
+      },
+      {
+        image_url: 'https://lh3.googleusercontent.com/aida-public/AB6AXuBSXLrzFE2lDQrOAGGVzCTMD_FzPvQ5-cry93HkdXCekugv2dyuI4pIN_OXksOJew1bvJAle6Q0ccRouQwBcLoembDUeFr4W9IEXVT6qV9YBZiGOkR7YX9fJirv2xn4ZGCjfyswJiBM4gE8LsspjLZw9QDF1KocUwYB3x-WrZdd3nx2wn-JJrDwFRo1k7ATTvfT6Nnf15zEOTdST7ZMo4prbfS9uxDTY58VLd2Twuk',
+        caption: '@mommy_diaries_pk • Islamabad'
+      },
+      {
+        image_url: 'https://lh3.googleusercontent.com/aida-public/AB6AXuDO1HlPw8P5pFiV00HmGORyeSFOrgMuTdcQay1Vg_98nYcp6_SSsj2o05xN_N7D5JOM15ID6Yfcj8FhgS9zWyyt3-2hgSkafl7n7TFze5IWELCOO5p9pvNMmETC5P5nB1GoezBQnAC265Gm4DOGhLtcPIJQ3A1eRBUgLs4iHgg4xXdGwXxcdiCnu7vEt3ImB4Ro9FND4hOmFMn9B0mirE_lMkO_SLD8PgyWEr7aRgA',
+        caption: '@unboxingpakistan • Rawalpindi'
+      }
+    ];
+    let adminGalleryMoments = [...DEFAULT_GALLERY_MOMENTS];
+
+    const DEFAULT_CUSTOMER_REVIEWS = [
+      {
+        name: 'Ayesha K.',
+        location: 'Lahore, Gulberg',
+        rating: 5,
+        quote: "Ordered the Giant Fluffoo Bear for my daughter's 5th birthday. The quality is truly exceptional—so much softer and fuller than regular market toys! She hugs it every single night.",
+        avatar_url: '',
+        creative_emoji: '🧸',
+        creative_bg: 'from-pink-light to-butter'
+      },
+      {
+        name: 'Bilal M.',
+        location: 'Karachi, DHA',
+        rating: 5,
+        quote: 'Sent the plush bouquet to my wife for our anniversary in Karachi. Arrived right on time in a gorgeous luxury box with my exact custom message. Truly 10/10 gifting service in Pakistan.',
+        avatar_url: '',
+        creative_emoji: '💖',
+        creative_bg: 'from-sunshine to-butter-light'
+      },
+      {
+        name: 'Mahnoor S.',
+        location: 'Islamabad, F-11',
+        rating: 5,
+        quote: "The Wobble sleepy bear is now my toddler's inseparable bedtime buddy. Washes easily on gentle cycle and stays as fluffy as day one. Safe embroidery eyes give complete peace of mind.",
+        avatar_url: '',
+        creative_emoji: '☁️',
+        creative_bg: 'from-rose-100 to-amber-100'
+      }
+    ];
+    let adminCustomerReviews = [...DEFAULT_CUSTOMER_REVIEWS];
+
+    const CREATIVE_AVATAR_EMOJIS = ['🧸', '🐰', '🐼', '💖', '🌟', '🎀', '🍯', '☁️', '🦊', '🐣'];
+    const CREATIVE_AVATAR_BGS = [
+      'from-pink-light to-butter',
+      'from-sunshine to-butter-light',
+      'from-rose-100 to-amber-100',
+      'from-amber-100 to-pink-100',
+      'from-yellow-100 to-rose-100'
+    ];
+
+    function generateCreativeAvatar(prevEmoji = '') {
+      const emojiPool = CREATIVE_AVATAR_EMOJIS.filter(e => e !== prevEmoji);
+      const creative_emoji = emojiPool[Math.floor(Math.random() * emojiPool.length)] || '🧸';
+      const creative_bg = CREATIVE_AVATAR_BGS[Math.floor(Math.random() * CREATIVE_AVATAR_BGS.length)];
+      return { creative_emoji, creative_bg };
+    }
+
+    async function persistSettingKey(key, value) {
+      try {
+        await fetch('/api/v1/settings/admin', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${authToken}` },
+          body: JSON.stringify({ settings: { [key]: JSON.stringify(value) } })
+        });
+      } catch (e) {
+        console.error(`Failed to save ${key}:`, e);
+      }
+    }
+
+    function renderGalleryMomentsAdminList() {
+      const container = document.getElementById('galleryMomentsAdminList');
+      if (!container) return;
+      if (!adminGalleryMoments.length) {
+        container.innerHTML = '<div class="text-xs text-slate-400 py-4 text-center">No gallery photos yet.</div>';
+        return;
+      }
+      container.innerHTML = adminGalleryMoments.map((m, idx) => `
+        <div class="flex items-center justify-between gap-3 bg-slate-50 px-4 py-3 rounded-xl border border-slate-200">
+          <div class="flex items-center gap-3 min-w-0">
+            <img src="${escapeHtml(m.image_url)}" alt="${escapeHtml(m.caption)}" class="w-12 h-12 rounded-xl object-cover bg-white border border-slate-200 shrink-0">
+            <div class="min-w-0">
+              <div class="font-bold text-slate-800 text-xs truncate">${escapeHtml(m.caption)}</div>
+              <div class="text-[11px] text-slate-400 truncate max-w-md">${escapeHtml(m.image_url)}</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <label class="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-[11px] font-bold cursor-pointer flex items-center gap-1">
+              <span class="material-symbols-outlined text-xs text-amber-600">photo_camera</span>
+              <span>Upload Photo</span>
+              <input type="file" accept="image/*" class="hidden" onchange="uploadGalleryMomentRowImage(this, ${idx})">
+            </label>
+            <button type="button" onclick="editGalleryMoment(${idx})" class="px-2.5 py-1 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-lg text-[11px] font-bold">Edit</button>
+            <button type="button" onclick="removeGalleryMoment(${idx})" class="px-2.5 py-1 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded-lg text-[11px] font-bold">Remove</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function handleAddGalleryMoment(e) {
+      e.preventDefault();
+      const imgEl = document.getElementById('newMomentImage');
+      const capEl = document.getElementById('newMomentCaption');
+      const image_url = (imgEl?.value || '').trim();
+      const caption = (capEl?.value || '').trim();
+      if (!image_url || !caption) return;
+      adminGalleryMoments.push({ image_url, caption });
+      if (imgEl) imgEl.value = '';
+      if (capEl) capEl.value = '';
+      renderGalleryMomentsAdminList();
+      await persistSettingKey('cuddle_moments_gallery', adminGalleryMoments);
+    }
+
+    async function uploadGalleryMomentRowImage(inputEl, idx) {
+      const cur = adminGalleryMoments[idx];
+      if (!cur) return;
+      const url = await uploadMediaFile(inputEl);
+      if (url) {
+        adminGalleryMoments[idx] = { ...cur, image_url: url };
+        renderGalleryMomentsAdminList();
+        await persistSettingKey('cuddle_moments_gallery', adminGalleryMoments);
+      }
+    }
+
+    async function editGalleryMoment(idx) {
+      const cur = adminGalleryMoments[idx];
+      if (!cur) return;
+      const caption = prompt('Moment Caption:', cur.caption);
+      if (caption === null || !caption.trim()) return;
+      const image_url = prompt('Photo URL:', cur.image_url);
+      if (image_url === null || !image_url.trim()) return;
+      adminGalleryMoments[idx] = { image_url: image_url.trim(), caption: caption.trim() };
+      renderGalleryMomentsAdminList();
+      await persistSettingKey('cuddle_moments_gallery', adminGalleryMoments);
+    }
+
+    async function removeGalleryMoment(idx) {
+      const cur = adminGalleryMoments[idx];
+      if (!cur) return;
+      if (!confirm(`Remove "${cur.caption}" from Cuddle Moments Gallery?`)) return;
+      adminGalleryMoments.splice(idx, 1);
+      renderGalleryMomentsAdminList();
+      await persistSettingKey('cuddle_moments_gallery', adminGalleryMoments);
+    }
+
+    function renderReviewsAdminList() {
+      const container = document.getElementById('reviewsAdminList');
+      if (!container) return;
+      if (!adminCustomerReviews.length) {
+        container.innerHTML = '<div class="text-xs text-slate-400 py-4 text-center">No customer reviews yet.</div>';
+        return;
+      }
+      container.innerHTML = adminCustomerReviews.map((r, idx) => {
+        const stars = '★'.repeat(Math.max(1, Math.min(5, Number(r.rating) || 5)));
+        const avatarHtml = r.avatar_url
+          ? `<img src="${escapeHtml(r.avatar_url)}" alt="${escapeHtml(r.name)}" class="w-11 h-11 rounded-full object-cover border-2 border-sunshine shrink-0">`
+          : `<div class="w-11 h-11 rounded-full bg-gradient-to-br ${escapeHtml(r.creative_bg || 'from-pink-light to-butter')} text-lg flex items-center justify-center border border-butter shrink-0">${escapeHtml(r.creative_emoji || '🧸')}</div>`;
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 px-4 py-3 rounded-xl border border-slate-200">
+            <div class="flex items-start gap-3 min-w-0">
+              ${avatarHtml}
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-slate-800 text-xs">${escapeHtml(r.name)}</span>
+                  <span class="text-[11px] text-slate-500">${escapeHtml(r.location)}</span>
+                  <span class="text-xs text-amber-500 font-bold">${stars}</span>
+                </div>
+                <p class="text-xs text-slate-600 mt-1 line-clamp-2">"${escapeHtml(r.quote)}"</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <label class="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-[11px] font-bold cursor-pointer flex items-center gap-1">
+                <span class="material-symbols-outlined text-xs text-amber-600">photo_camera</span>
+                <span>Upload Photo</span>
+                <input type="file" accept="image/*" class="hidden" onchange="uploadReviewRowAvatar(this, ${idx})">
+              </label>
+              <button type="button" onclick="editAdminReview(${idx})" class="px-2.5 py-1 bg-amber-100 hover:bg-amber-200 text-amber-800 rounded-lg text-[11px] font-bold">Edit</button>
+              <button type="button" onclick="removeAdminReview(${idx})" class="px-2.5 py-1 bg-rose-100 hover:bg-rose-200 text-rose-700 rounded-lg text-[11px] font-bold">Remove</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function handleAddReview(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById('newReviewName');
+      const locEl = document.getElementById('newReviewLocation');
+      const ratingEl = document.getElementById('newReviewRating');
+      const avatarEl = document.getElementById('newReviewAvatar');
+      const quoteEl = document.getElementById('newReviewQuote');
+
+      const name = (nameEl?.value || '').trim();
+      const location = (locEl?.value || '').trim();
+      const quote = (quoteEl?.value || '').trim();
+      if (!name || !location || !quote) return;
+
+      const rating = Math.max(1, Math.min(5, Number(ratingEl?.value || 5)));
+      const avatar_url = (avatarEl?.value || '').trim();
+      const creative = avatar_url ? { creative_emoji: '', creative_bg: '' } : generateCreativeAvatar();
+
+      adminCustomerReviews.push({ name, location, rating, quote, avatar_url, ...creative });
+      if (nameEl) nameEl.value = '';
+      if (locEl) locEl.value = '';
+      if (ratingEl) ratingEl.value = '5';
+      if (avatarEl) avatarEl.value = '';
+      if (quoteEl) quoteEl.value = '';
+      renderReviewsAdminList();
+      await persistSettingKey('customer_reviews', adminCustomerReviews);
+    }
+
+    async function uploadReviewRowAvatar(inputEl, idx) {
+      const cur = adminCustomerReviews[idx];
+      if (!cur) return;
+      const url = await uploadMediaFile(inputEl);
+      if (url) {
+        adminCustomerReviews[idx] = { ...cur, avatar_url: url };
+        renderReviewsAdminList();
+        await persistSettingKey('customer_reviews', adminCustomerReviews);
+      }
+    }
+
+    async function editAdminReview(idx) {
+      const cur = adminCustomerReviews[idx];
+      if (!cur) return;
+      const name = prompt('Customer Name:', cur.name);
+      if (name === null || !name.trim()) return;
+      const location = prompt('Location:', cur.location);
+      if (location === null || !location.trim()) return;
+      const ratingRaw = prompt('Rating (1-5):', String(cur.rating || 5));
+      if (ratingRaw === null) return;
+      const quote = prompt('Review Quote:', cur.quote);
+      if (quote === null || !quote.trim()) return;
+      const avatarRaw = prompt('Avatar Photo URL (leave blank for a fresh creative plush avatar):', cur.avatar_url || '');
+      if (avatarRaw === null) return;
+
+      const avatar_url = avatarRaw.trim();
+      const creative = avatar_url
+        ? { creative_emoji: cur.creative_emoji || '', creative_bg: cur.creative_bg || '' }
+        : generateCreativeAvatar(cur.creative_emoji || '');
+
+      adminCustomerReviews[idx] = {
+        name: name.trim(),
+        location: location.trim(),
+        rating: Math.max(1, Math.min(5, Number(ratingRaw) || 5)),
+        quote: quote.trim(),
+        avatar_url,
+        ...creative
+      };
+      renderReviewsAdminList();
+      await persistSettingKey('customer_reviews', adminCustomerReviews);
+    }
+
+    async function removeAdminReview(idx) {
+      const cur = adminCustomerReviews[idx];
+      if (!cur) return;
+      if (!confirm(`Remove review by "${cur.name}"?`)) return;
+      adminCustomerReviews.splice(idx, 1);
+      renderReviewsAdminList();
+      await persistSettingKey('customer_reviews', adminCustomerReviews);
+    }
+
     async function loadSettings() {
       renderSpecTemplatesList();
       renderAdminCollectionsList();
       renderProductPlacementCheckboxes();
+      renderGalleryMomentsAdminList();
+      renderReviewsAdminList();
       try {
         const res = await fetch('/api/v1/settings');
         const data = await res.json();
@@ -3913,9 +4269,23 @@
             if (Array.isArray(parsedCols)) adminCollections = parsedCols;
           } catch {}
         }
+        if (s.cuddle_moments_gallery) {
+          try {
+            const parsedMoments = JSON.parse(s.cuddle_moments_gallery);
+            if (Array.isArray(parsedMoments) && parsedMoments.length) adminGalleryMoments = parsedMoments;
+          } catch {}
+        }
+        if (s.customer_reviews) {
+          try {
+            const parsedReviews = JSON.parse(s.customer_reviews);
+            if (Array.isArray(parsedReviews) && parsedReviews.length) adminCustomerReviews = parsedReviews;
+          } catch {}
+        }
         renderSpecTemplatesList();
         renderAdminCollectionsList();
         renderProductPlacementCheckboxes();
+        renderGalleryMomentsAdminList();
+        renderReviewsAdminList();
       } catch (e) {
         console.error(e);
       }
