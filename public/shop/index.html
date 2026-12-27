@@ -50,7 +50,7 @@
     };
   </script>
   <style>
-    html, body { overflow-x: hidden; max-width: 100%; }
+    html, body { overflow-x: clip; max-width: 100%; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @keyframes badgePop {
@@ -81,7 +81,7 @@
     }
   </style>
 </head>
-<body class="bg-ivory font-body-md text-cocoa antialiased overflow-x-hidden">
+<body class="bg-ivory font-body-md text-cocoa antialiased overflow-x-clip">
   <!-- Sticky Header -->
   <header class="fixed top-0 left-0 w-full z-50 bg-white/95 backdrop-blur-xl shadow-[0_4px_20px_-2px_rgba(81,53,38,0.06)]">
     <div class="bg-sunshine py-1.5 px-4 border-b border-sunshine-hover">
