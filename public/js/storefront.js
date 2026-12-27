@@ -354,6 +354,24 @@ function scrollToSectionId(id) {
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+function matchesPlacementTag(p, tag) {
+  const q = (tag || '').toLowerCase();
+  if (!q) return false;
+  const placement = (p.specifications && p.specifications.placement) || {};
+  const secs = Array.isArray(placement.sections) ? placement.sections.map(s => String(s).toLowerCase()) : [];
+  const cats = Array.isArray(placement.categories) ? placement.categories.map(c => String(c).toLowerCase()) : [];
+  const sizes = Array.isArray(placement.sizes) ? placement.sizes.map(sz => String(sz).toLowerCase()) : [];
+  const catSlug = (p.category_slug || '').toLowerCase();
+
+  if (placement.character && placement.character.toLowerCase() === q) return true;
+  if (secs.includes(q) || cats.includes(q) || sizes.includes(q) || catSlug === q) return true;
+  if (placement.size_tier && placement.size_tier.toLowerCase() === q) return true;
+  if (q === 'for-her-him' && (secs.includes('for-her') || secs.includes('for-him') || cats.includes('for-her') || cats.includes('for-him'))) return true;
+  if (q === 'bestsellers' && Boolean(p.is_featured)) return true;
+  if (q === 'sale' && (Number(p.discount_percentage) > 0 || (p.sale_price && p.sale_price < p.regular_price))) return true;
+  return false;
+}
+
 function filterCatalogByKeyword(keyword) {
   const q = (keyword || '').trim().toLowerCase();
   if (!q) {
@@ -361,9 +379,7 @@ function filterCatalogByKeyword(keyword) {
     return;
   }
   const matches = catalogProducts.filter(p => {
-    const placement = (p.specifications && p.specifications.placement) || {};
-    if (placement.character && placement.character.toLowerCase() === q) return true;
-    if (Array.isArray(placement.sections) && placement.sections.some(s => s.toLowerCase() === q)) return true;
+    if (matchesPlacementTag(p, q)) return true;
     const haystack = `${p.name || ''} ${p.short_description || ''} ${p.category_name || ''} ${p.slug || ''}`.toLowerCase();
     return haystack.includes(q);
   });
@@ -400,8 +416,7 @@ function handleNavAction(event, action) {
   }
   if (action === 'soft-plush-gifts') {
     const matches = catalogProducts.filter(p => {
-      const secs = (p.specifications && p.specifications.placement && p.specifications.placement.sections) || [];
-      if (secs.includes('soft-plush-gifts')) return true;
+      if (matchesPlacementTag(p, 'soft-plush-gifts')) return true;
       const text = `${p.name || ''} ${p.short_description || ''} ${p.category_name || ''}`.toLowerCase();
       return text.includes('plush') || text.includes('gift') || text.includes('hoodie') || text.includes('bunny');
     });
@@ -411,8 +426,7 @@ function handleNavAction(event, action) {
   }
   if (action === 'for-kids') {
     const matches = catalogProducts.filter(p => {
-      const secs = (p.specifications && p.specifications.placement && p.specifications.placement.sections) || [];
-      if (secs.includes('for-kids')) return true;
+      if (matchesPlacementTag(p, 'for-kids')) return true;
       const text = `${p.name || ''} ${p.short_description || ''} ${p.category_name || ''}`.toLowerCase();
       return text.includes('bunny') || text.includes('panda') || text.includes('cow') || text.includes('dino') || text.includes('pikachu') || text.includes('stitch') || text.includes('bear');
     });
@@ -422,8 +436,7 @@ function handleNavAction(event, action) {
   }
   if (action === 'for-her-him') {
     const matches = catalogProducts.filter(p => {
-      const secs = (p.specifications && p.specifications.placement && p.specifications.placement.sections) || [];
-      if (secs.includes('for-her-him')) return true;
+      if (matchesPlacementTag(p, 'for-her-him')) return true;
       const text = `${p.name || ''} ${p.short_description || ''} ${p.category_name || ''}`.toLowerCase();
       return text.includes('giant') || text.includes('hoodie') || text.includes('custom') || text.includes('bear') || text.includes('lotso') || text.includes('capybara') || text.includes('warm');
     });
@@ -432,10 +445,7 @@ function handleNavAction(event, action) {
     return;
   }
   if (action === 'new-arrivals') {
-    const tagged = catalogProducts.filter(p => {
-      const secs = (p.specifications && p.specifications.placement && p.specifications.placement.sections) || [];
-      return secs.includes('new-arrivals');
-    });
+    const tagged = catalogProducts.filter(p => matchesPlacementTag(p, 'new-arrivals'));
     const newest = tagged.length ? tagged : [...catalogProducts].sort((a, b) => (b.id || 0) - (a.id || 0)).slice(0, 8);
     renderCatalogGrid(newest, 'New Arrivals');
     scrollToSectionId('shop-section');

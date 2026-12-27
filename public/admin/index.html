@@ -1218,43 +1218,21 @@
 
         <!-- 2b. Storefront Elements, Collections & Character Assignment -->
         <div class="bg-amber-50/70 p-4 rounded-2xl border border-amber-200/80 space-y-3">
-          <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-            <span class="material-symbols-outlined text-amber-600 text-base">dashboard_customize</span> Storefront Elements &amp; Collections
-          </h4>
-          <p class="text-[11px] text-slate-600">Assign which navigation collections, character groups, and size tiers this product appears under on the storefront &amp; <code>/shop</code>.</p>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
+              <span class="material-symbols-outlined text-amber-600 text-base">dashboard_customize</span> Storefront Elements &amp; Collections
+            </h4>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="toggleAllStorefrontElements(true)" class="px-2.5 py-1 bg-white hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg text-[11px] font-bold">Select All</button>
+              <button type="button" onclick="toggleAllStorefrontElements(false)" class="px-2.5 py-1 bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 rounded-lg text-[11px] font-bold">Clear</button>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-600">Assign which navigation collections, categories, character groups, and size tiers this product appears under on the storefront &amp; <code>/shop</code>.</p>
           <div id="prodPlacementSectionsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
-            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200/70 cursor-pointer text-xs font-semibold text-slate-700 hover:border-amber-400">
-              <input type="checkbox" name="prodPlacementSections" value="soft-plush-gifts" class="w-3.5 h-3.5 rounded text-amber-500">
-              <span>Soft Plush &amp; Gifts</span>
-            </label>
-            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200/70 cursor-pointer text-xs font-semibold text-slate-700 hover:border-amber-400">
-              <input type="checkbox" name="prodPlacementSections" value="for-kids" class="w-3.5 h-3.5 rounded text-amber-500">
-              <span>For Kids</span>
-            </label>
-            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200/70 cursor-pointer text-xs font-semibold text-slate-700 hover:border-amber-400">
-              <input type="checkbox" name="prodPlacementSections" value="for-her-him" class="w-3.5 h-3.5 rounded text-amber-500">
-              <span>For Her &amp; Him</span>
-            </label>
-            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200/70 cursor-pointer text-xs font-semibold text-slate-700 hover:border-amber-400">
-              <input type="checkbox" name="prodPlacementSections" value="new-arrivals" class="w-3.5 h-3.5 rounded text-amber-500">
-              <span>New Arrivals</span>
-            </label>
-            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200/70 cursor-pointer text-xs font-semibold text-slate-700 hover:border-amber-400">
-              <input type="checkbox" name="prodPlacementSections" value="sleepies" class="w-3.5 h-3.5 rounded text-amber-500">
-              <span>Baby Sleepies</span>
-            </label>
-            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200/70 cursor-pointer text-xs font-semibold text-slate-700 hover:border-amber-400">
-              <input type="checkbox" name="prodPlacementSections" value="bunny" class="w-3.5 h-3.5 rounded text-amber-500">
-              <span>Bunny Cuddlers</span>
-            </label>
-            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200/70 cursor-pointer text-xs font-semibold text-slate-700 hover:border-amber-400">
-              <input type="checkbox" name="prodPlacementSections" value="bestsellers" class="w-3.5 h-3.5 rounded text-amber-500">
-              <span>Bestsellers</span>
-            </label>
-            <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200/70 cursor-pointer text-xs font-semibold text-slate-700 hover:border-amber-400">
-              <input type="checkbox" name="prodPlacementSections" value="giant" class="w-3.5 h-3.5 rounded text-amber-500">
-              <span>Giant Bears</span>
-            </label>
+          </div>
+          <div class="space-y-1.5 pt-1">
+            <label class="block text-xs font-bold text-slate-700">All Categories</label>
+            <div id="prodExtraCategoriesGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-1">
             <div>
@@ -1268,13 +1246,21 @@
               </select>
             </div>
             <div>
-              <label class="block font-bold text-slate-700 mb-1">Size Tier (Shop by Size)</label>
-              <select id="prodSizeTier" class="w-full bg-white border border-slate-200 rounded-xl p-2.5 text-xs focus:ring-2 focus:ring-amber-500 outline-none">
-                <option value="">Auto / Unspecified</option>
-                <option value="small">Small Hugger</option>
-                <option value="large">Large Hugger</option>
-                <option value="giant">Giant (50cm+)</option>
-              </select>
+              <label class="block font-bold text-slate-700 mb-1">Size Tiers (Shop by Size)</label>
+              <div id="prodSizeTiersGrid" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200/70 cursor-pointer text-xs font-semibold text-slate-700 hover:border-amber-400">
+                  <input type="checkbox" name="prodPlacementSizes" value="small" class="w-3.5 h-3.5 rounded text-amber-500">
+                  <span>Small Size (25–35cm)</span>
+                </label>
+                <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200/70 cursor-pointer text-xs font-semibold text-slate-700 hover:border-amber-400">
+                  <input type="checkbox" name="prodPlacementSizes" value="large" class="w-3.5 h-3.5 rounded text-amber-500">
+                  <span>Large Size (40–60cm)</span>
+                </label>
+                <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200/70 cursor-pointer text-xs font-semibold text-slate-700 hover:border-amber-400">
+                  <input type="checkbox" name="prodPlacementSizes" value="giant" class="w-3.5 h-3.5 rounded text-amber-500">
+                  <span>Giant Size (70–120cm)</span>
+                </label>
+              </div>
             </div>
           </div>
         </div>
@@ -1811,12 +1797,14 @@
 
     // --- Categories Cache for Admin ---
     let adminCategoriesList = [];
+    window.adminCategoriesCache = [];
     async function loadAdminCategories() {
       try {
         const res = await fetch('/api/v1/categories');
         const data = await res.json();
         if (data.success) {
-          adminCategoriesList = data.categories;
+          adminCategoriesList = data.categories || [];
+          window.adminCategoriesCache = adminCategoriesList;
           const selectEl = document.getElementById('prodCategory');
           if (selectEl) {
             selectEl.innerHTML = '<option value="">Select Category</option>' +
@@ -1898,8 +1886,9 @@
         document.getElementById('prodDescVisualEditor').innerHTML = '';
         document.getElementById('prodDescription').value = '';
         renderProductPlacementCheckboxes([]);
+        renderProductExtraCategories([]);
+        setSelectedPlacementSizes([]);
         document.getElementById('prodCharacterTag').value = '';
-        document.getElementById('prodSizeTier').value = '';
         updateFeaturedImagePreview();
         renderGalleryPreview();
         updateSeoSnippetPreview();
@@ -1948,9 +1937,12 @@
         renderProductSpecsEditor(specs);
         const placement = specs.placement || {};
         const assignedSections = Array.isArray(placement.sections) ? placement.sections : [];
+        const assignedCategories = Array.isArray(placement.categories) ? placement.categories : [];
+        const assignedSizes = Array.isArray(placement.sizes) ? placement.sizes : (placement.size_tier ? [placement.size_tier] : []);
         renderProductPlacementCheckboxes(assignedSections);
+        renderProductExtraCategories(assignedCategories);
+        setSelectedPlacementSizes(assignedSizes);
         document.getElementById('prodCharacterTag').value = placement.character || '';
-        document.getElementById('prodSizeTier').value = placement.size_tier || '';
 
         // Description
         const formattedDesc = formatRichDescription(p.full_description || '');
@@ -2937,13 +2929,16 @@
 
       // Parse specifications + storefront placement
       const placementSections = Array.from(document.querySelectorAll('input[name="prodPlacementSections"]:checked')).map(cb => cb.value);
+      const placementCategories = Array.from(document.querySelectorAll('input[name="prodPlacementCategories"]:checked')).map(cb => cb.value);
+      const placementSizes = Array.from(document.querySelectorAll('input[name="prodPlacementSizes"]:checked')).map(cb => cb.value);
       const placementCharacter = document.getElementById('prodCharacterTag').value.trim();
-      const placementSizeTier = document.getElementById('prodSizeTier').value.trim();
       const specifications = {
         placement: {
           sections: placementSections,
-          character: placementCharacter,
-          size_tier: placementSizeTier
+          categories: placementCategories,
+          sizes: placementSizes,
+          size_tier: placementSizes[0] || '',
+          character: placementCharacter
         }
       };
       document.querySelectorAll('.dynamic-spec-input').forEach(inp => {
@@ -3828,16 +3823,53 @@
     }
 
     const DEFAULT_COLLECTIONS = [
+      { label: 'New Arrivals', slug: 'new-arrivals' },
+      { label: 'Bestsellers', slug: 'bestsellers' },
       { label: 'Soft Plush & Gifts', slug: 'soft-plush-gifts' },
       { label: 'For Kids', slug: 'for-kids' },
+      { label: 'For Her', slug: 'for-her' },
+      { label: 'For Him', slug: 'for-him' },
       { label: 'For Her & Him', slug: 'for-her-him' },
-      { label: 'New Arrivals', slug: 'new-arrivals' },
       { label: 'Baby Sleepies', slug: 'sleepies' },
       { label: 'Bunny Cuddlers', slug: 'bunny' },
-      { label: 'Bestsellers', slug: 'bestsellers' },
-      { label: 'Giant Bears', slug: 'giant' }
+      { label: 'Giant Bears', slug: 'giant' },
+      { label: 'On Sale', slug: 'sale' },
+      { label: 'Warning: Seriously Cozy!', slug: 'cozy-warmth' }
     ];
     let adminCollections = [...DEFAULT_COLLECTIONS];
+
+    function toggleAllStorefrontElements(checked) {
+      document.querySelectorAll('input[name="prodPlacementSections"], input[name="prodPlacementCategories"], input[name="prodPlacementSizes"]').forEach(cb => {
+        cb.checked = !!checked;
+      });
+    }
+
+    function setSelectedPlacementSizes(assignedSizes = []) {
+      const selected = new Set(Array.isArray(assignedSizes) ? assignedSizes : []);
+      document.querySelectorAll('input[name="prodPlacementSizes"]').forEach(cb => {
+        cb.checked = selected.has(cb.value);
+      });
+    }
+
+    function renderProductExtraCategories(assignedCats = []) {
+      const grid = document.getElementById('prodExtraCategoriesGrid');
+      if (!grid) return;
+      const cats = Array.isArray(window.adminCategoriesCache) ? window.adminCategoriesCache : [];
+      if (!cats.length) {
+        grid.innerHTML = '<div class="col-span-full text-[11px] text-slate-400">No categories loaded.</div>';
+        return;
+      }
+      const selected = new Set(Array.isArray(assignedCats) ? assignedCats : []);
+      grid.innerHTML = cats.map(c => {
+        const val = c.slug || String(c.id);
+        return `
+          <label class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-amber-200/70 cursor-pointer text-xs font-semibold text-slate-700 hover:border-amber-400">
+            <input type="checkbox" name="prodPlacementCategories" value="${escapeHtml(val)}" ${selected.has(val) ? 'checked' : ''} class="w-3.5 h-3.5 rounded text-amber-500">
+            <span>${escapeHtml(c.name)}</span>
+          </label>
+        `;
+      }).join('');
+    }
 
     function slugifyCollection(text) {
       return String(text || '').toLowerCase().trim()
